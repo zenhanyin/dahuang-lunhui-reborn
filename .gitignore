@@ -1,0 +1,16 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies and build outputs, if a Web runtime is added later
+node_modules/
+dist/
+build/
+.cache/
+
+# Local environment files
+.env
+.env.*
+!.env.example
