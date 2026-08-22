@@ -6,12 +6,23 @@ This repository is intentionally separate from the old `dahuang-lunhui` project.
 
 ## Current Phase
 
-Phase 1 is limited to project initialization and design documentation.
+Phase 0 / Phase 1 is limited to project initialization, design documentation, and a minimal runtime data-flow skeleton.
 
 - Technical direction: Web, tentative.
-- Runtime implementation: not started.
+- Runtime implementation: minimal Vite skeleton only.
 - Gameplay systems: not implemented.
 - Current focus: define the first vertical slice around **重芒之死**.
+
+## Run Phase 0 Demo
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`npm install && npm run dev` should also work in a normal Node.js environment.
+
+The demo only verifies that the same content can expose different available actions when retained knowledge changes.
 
 ## Project Positioning
 
@@ -33,3 +44,4 @@ Core experience loop:
 ## Design Docs
 
 - [Vertical Slice Spec: 重芒之死](docs/DAHUANG_2.0_VERTICAL_SLICE_SPEC.md)
+- [Phase 0 Notes](docs/PHASE_0_NOTES.md)

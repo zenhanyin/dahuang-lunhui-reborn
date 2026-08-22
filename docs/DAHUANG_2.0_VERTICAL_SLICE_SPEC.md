@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 draft. This document captures the intended product direction and first vertical slice scope. It is not a runtime implementation plan.
+Phase 0 / Phase 1 draft. This document captures the intended product direction, first vertical slice scope, and the first minimal runtime validation target.
 
 ## Product Positioning
 
@@ -30,16 +30,72 @@ The first vertical slice should validate whether the player naturally forms the 
 
 ## Technical Direction
 
-The current technical direction is tentatively **Web**.
+The current technical direction is **Web**.
 
-For this phase:
+Phase 0 uses:
 
-- Do not implement runtime systems.
+- Vite.
+- Native JavaScript.
+- HTML/CSS.
+
+For the current phase:
+
+- Do not use React.
+- Do not use Phaser.
+- Do not introduce a complex state management library.
 - Do not build a complex architecture.
 - Do not migrate the old `dahuang-lunhui` runtime.
+- Do not migrate old UI code.
+- Do not migrate old state structures.
+- Do not migrate old event logic.
 - Do not refactor from the old project as a foundation.
 
-The old `dahuang-lunhui` may be referenced only for prototype learnings, worldbuilding, and story content.
+The old `dahuang-lunhui` may be referenced only as **Content / Lore / Art Reference**.
+
+## Phase 0 Minimal Runtime Skeleton
+
+Phase 0 exists only to validate this data flow:
+
+```text
+Content
+-> State
+-> Condition
+-> Available Action
+-> Player Choice
+-> State Change
+-> Presentation
+```
+
+The runtime skeleton should prove that the same content can expose different available actions when the player's retained knowledge is different.
+
+Phase 0 test scene:
+
+- Speaker: 重芒
+- Line: "大祭快开始了。"
+- Default actions:
+  - 我知道了
+  - 要准备什么？
+- Knowledge-based action:
+  - 东海最近发生什么了吗？
+
+The knowledge-based action is available only when `Meta / Knowledge State` contains:
+
+```text
+chongmang_dies_in_east_sea = true
+```
+
+Phase 0 boundaries:
+
+- Dialogue content and condition data must not be hard-coded into UI rendering.
+- Presentation only displays the current derived view state.
+- Do not build Manager / Service / Event System layers ahead of need.
+- Do not implement formal story content.
+- Do not implement reincarnation flow.
+- Do not implement saves.
+- Do not implement mazes.
+- Do not implement final scene UI.
+- Do not connect AI or LLM.
+- Do not migrate old project code.
 
 ## Vertical Slice Focus
 
@@ -61,12 +117,26 @@ The goal is not content volume. The goal is to prove the reincarnation-intervent
 10. One year later, the player learns that 重芒 died at the East Sea ruin.
 11. The first life ends.
 
+First-life structure decision:
+
+- The first life may allow free exploration and local choices.
+- In the current vertical slice, **重芒 eventually goes to the East Sea and is believed to have died there** remains a strong convergence point.
+- The goal of the first life is to create the desire to change history.
+- The goal of the first life is not to let the player immediately rewrite history.
+
 ## Second Life Flow
 
 1. The player returns to the original 穷桑.
 2. The player again meets 重芒, who has already died once from the player's perspective.
 3. The player retains knowledge from the first life.
 4. Because the player's knowledge has changed, new investigation, dialogue, and action possibilities become available for the first time.
+
+Second-life opening decision:
+
+- Do not proactively explain the reincarnation mechanism.
+- Do not show large system tutorials or explanation popups.
+- Reproduce the first-life 穷桑 opening as much as possible.
+- Let the player feel "I know more now" through newly available Knowledge-based Actions.
 
 ## Validation Goal
 
@@ -117,6 +187,16 @@ Example direction:
 - The player remembers the fragment losing its glow.
 - The player has learned that telling 重芒 may lead him to seek 少昊.
 
+Cross-run knowledge is divided into three categories:
+
+- **Fact**: Objective facts confirmed and recorded by the system.
+- **Clue**: Things the player directly saw or heard, recorded by the system without automatic interpretation.
+- **Hypothesis**: Player-made reasoning. The system does not automatically derive these conclusions for the player.
+
+Core principle:
+
+> The system remembers what the player saw. The player understands what it means.
+
 ### World State
 
 The objective state of characters, history, and the current timeline.
@@ -129,20 +209,17 @@ Example direction:
 
 ## Open Questions / Risks
 
-1. **What exactly is the "three-layer narrative exploration ruin"?**
-   The phrase is directionally clear, but the interaction model is not yet defined. It may mean spatial layers, memory layers, text-investigation layers, or layered narrative evidence.
+1. **How should "scene-style narrative exploration" feel moment to moment?**
+   The three-layer ruin is currently defined as scene-style narrative exploration, not an RPG tilemap. It should not assume free walking, collision, or pathfinding, but its exact interaction grammar still needs definition.
 
-2. **What are the player's possible first-life choices before 重芒's death?**
-   If the first life is too linear, the later regret may feel imposed. If it branches too much, the scope may expand beyond a vertical slice.
+2. **What are the player's meaningful local choices before the first-life convergence point?**
+   The first life now has a strong convergence on 重芒 going to the East Sea and being believed dead. The remaining design challenge is making local choices feel meaningful without promising immediate history rewriting.
 
-3. **What knowledge is retained mechanically versus only remembered by the player?**
-   The design distinguishes Meta / Knowledge State, but the future UX needs to decide what is explicitly tracked, surfaced, or left implicit.
+3. **How should Fact / Clue / Hypothesis appear in UX?**
+   The categories are defined, but the future interface still needs to decide what is explicitly listed, what is searchable, and what remains in the player's own notes or memory.
 
-4. **How much should the second life reveal immediately?**
-   The second life needs to feel different because of retained cognition, but should not collapse the mystery too quickly.
+4. **How much should the second life reveal through Knowledge-based Actions?**
+   The second life should avoid system explanation and tutorial popups, but still needs enough changed affordances for the player to feel the power of retained knowledge.
 
-5. **How should old-world content be referenced without inheriting old runtime assumptions?**
-   The old project is useful as story/world reference, but migration boundaries should remain explicit to prevent accidental architecture carryover.
-
-6. **What is the minimum interactive form needed to validate the hook?**
-   The project currently targets Web, but Phase 1 intentionally avoids runtime work. The next phase should decide whether validation requires text interaction, node-based scenes, scripted exploration, or another lightweight form.
+5. **How should Content / Lore / Art Reference from the old project be reviewed and imported later?**
+   The migration boundary is clear for runtime/UI/state/event logic, but future content intake may still need a review process to avoid inheriting old structural assumptions.
