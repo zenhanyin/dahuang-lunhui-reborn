@@ -1,0 +1,18 @@
+# Godot editor state and local credentials
+.godot/
+*.translation
+export_credentials.cfg
+.env
+.env.*
+
+# Keep only the empty Web output directory
+/build/*
+!/build/web/
+/build/web/*
+!/build/web/.gitkeep
+
+# Local tools
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
