@@ -1031,7 +1031,7 @@ position = Vector3(0, 0, 0)
 shape = SubResource("BoxShape3D_6")
 
 [node name="PillarSurface" parent="." type="Node3D"]
-position = Vector3(7, 2.35, -7.5)
+position = Vector3(7, 2.362, -7.5)
 
 [node name="Part8" parent="PillarSurface" type="MeshInstance3D"]
 position = Vector3(0, 0, 0)
@@ -1051,7 +1051,7 @@ position = Vector3(0, 0, 0)
 shape = SubResource("BoxShape3D_11")
 
 [node name="LookoutCap" parent="." type="Node3D"]
-position = Vector3(5.5, 3.5, -11.5)
+position = Vector3(5.5, 3.512, -11.5)
 
 [node name="Part13" parent="LookoutCap" type="MeshInstance3D"]
 position = Vector3(0, 0, 0)
