@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(3.0, 2.5, 0.84)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.27843, 0.37255, 0.38431, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(1.475, 0.49, 0.84)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.38824, 0.47451, 0.46667, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+albedo_color = Color(0.49412, 0.53725, 0.50196, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+albedo_color = Color(0.40392, 0.52941, 0.3451, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(1.5, 0.17, 1.0)
+
+[node name="Wall" type="Node3D"]
+
+[node name="Masonry" parent="." type="StaticBody3D" groups=["wall"]]
+position = Vector3(0, 0, 0)
+
+[node name="Part2" parent="Masonry" type="CollisionShape3D"]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Part3" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 0.26, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Part4" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(0.75, 0.26, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_4")
+
+[node name="Part5" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 0.77, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_5")
+
+[node name="Part6" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(0.75, 0.77, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_4")
+
+[node name="Part7" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 1.28, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Part8" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(0.75, 1.28, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_4")
+
+[node name="Part9" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 1.79, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Part10" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(0.75, 1.79, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Part11" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 2.3, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_4")
+
+[node name="Part12" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(0.75, 2.3, 0)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("StandardMaterial3D_5")
+
+[node name="Part13" parent="Masonry" type="MeshInstance3D"]
+position = Vector3(-0.75, 2.61, 0)
+mesh = SubResource("BoxMesh_7")
+material_override = SubResource("StandardMaterial3D_6")

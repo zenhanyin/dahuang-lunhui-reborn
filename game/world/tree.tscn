@@ -1,0 +1,363 @@
+[gd_scene format=3]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+radius = 0.8
+height = 4.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.34902, 0.23137, 0.17647, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+radial_segments = 8
+top_radius = 0.3
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.42353, 0.25882, 0.16863, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+radial_segments = 8
+top_radius = 0.09
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
+albedo_color = Color(0.39608, 0.25882, 0.19216, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
+radial_segments = 8
+top_radius = 0.25
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8"]
+albedo_color = Color(0.67451, 0.20392, 0.10588, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_9"]
+radial_segments = 8
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10"]
+albedo_color = Color(0.95686, 0.73725, 0.33725, 1)
+roughness = 0.94
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(3.384, 2.112, 3.168)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12"]
+albedo_color = Color(0.57255, 0.37647, 0.12549, 1)
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_13"]
+radial_segments = 8
+top_radius = 0.33
+bottom_radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14"]
+albedo_color = Color(0.87451, 0.53333, 0.11765, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15"]
+albedo_color = Color(0.96863, 0.78824, 0.34118, 1)
+roughness = 0.94
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_16"]
+size = Vector3(4.042, 1.98, 3.784)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_17"]
+albedo_color = Color(0.95294, 0.71765, 0.22353, 1)
+roughness = 0.94
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_18"]
+size = Vector3(3.055, 2.024, 2.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_19"]
+size = Vector3(3.196, 2.024, 2.992)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_20"]
+size = Vector3(3.619, 2.112, 3.388)
+
+[node name="AncientTree" type="Node3D"]
+
+[node name="Heartwood" parent="." type="StaticBody3D" groups=["trunk"]]
+position = Vector3(0, 0, 0)
+
+[node name="Part2" parent="Heartwood" type="CollisionShape3D"]
+position = Vector3(0, 2.2, 0)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="Part3" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0, 2.4, 0)
+mesh = SubResource("CylinderMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+scale = Vector3(1.63, 5, 1.59)
+
+[node name="Part4" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.87, 0.38, 0.0)
+rotation = Vector3(0, -0.0, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part5" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.85, 3.65, 0.0)
+rotation = Vector3(0, -0.0, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part6" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.54244, 0.38, 0.68019)
+rotation = Vector3(0, -0.8976, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part7" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.52997, 3.65, 0.66456)
+rotation = Vector3(0, -0.8976, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part8" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.19359, 0.38, 0.84819)
+rotation = Vector3(0, -1.7952, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part9" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.18914, 3.65, 0.82869)
+rotation = Vector3(0, -1.7952, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part10" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.78384, 0.38, 0.37748)
+rotation = Vector3(0, -2.69279, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part11" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.76582, 3.65, 0.3688)
+rotation = Vector3(0, -2.69279, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part12" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.78384, 0.38, -0.37748)
+rotation = Vector3(0, -3.59039, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part13" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.76582, 3.65, -0.3688)
+rotation = Vector3(0, -3.59039, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part14" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.19359, 0.38, -0.84819)
+rotation = Vector3(0, -4.48799, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part15" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(-0.18914, 3.65, -0.82869)
+rotation = Vector3(0, -4.48799, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part16" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.54244, 0.38, -0.68019)
+rotation = Vector3(0, -5.38559, -0.92)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("StandardMaterial3D_4")
+scale = Vector3(0.56, 1.75, 0.67)
+
+[node name="Part17" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0.52997, 3.65, -0.66456)
+rotation = Vector3(0, -5.38559, -0.88)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("StandardMaterial3D_6")
+scale = Vector3(0.6, 2.9, 0.65)
+
+[node name="Part18" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("CylinderMesh_9")
+material_override = SubResource("StandardMaterial3D_8")
+scale = Vector3(1.56, 0.13, 1.56)
+
+[node name="Part19" parent="Heartwood" type="MeshInstance3D"]
+position = Vector3(0, 1.61, 0)
+mesh = SubResource("CylinderMesh_9")
+material_override = SubResource("StandardMaterial3D_10")
+scale = Vector3(1.56, 0.13, 1.56)
+
+[node name="Bough0" parent="." type="Area3D" groups=["crown"]]
+position = Vector3(-1.7, 4.55, 0.12)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Part21" parent="Bough0" type="CollisionShape3D"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Part22" parent="Bough0" type="MeshInstance3D"]
+position = Vector3(0, -0.36, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_12")
+scale = Vector3(3.6, 1.56, 3.6)
+
+[node name="Part23" parent="Bough0" type="MeshInstance3D"]
+position = Vector3(0, 0.264, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+scale = Vector3(3.09456, 1.56, 3.05712)
+
+[node name="Part24" parent="Bough0" type="MeshInstance3D"]
+position = Vector3(0, 0.792, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_15")
+scale = Vector3(2.66688, 1.56, 2.59776)
+
+[node name="Bough1" parent="." type="Area3D" groups=["crown"]]
+position = Vector3(0.15, 4.85, -1)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Part26" parent="Bough1" type="CollisionShape3D"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_16")
+
+[node name="Part27" parent="Bough1" type="MeshInstance3D"]
+position = Vector3(0, -0.3375, 0)
+rotation = Vector3(0, 0.53, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_12")
+scale = Vector3(4.3, 1.4625, 4.3)
+
+[node name="Part28" parent="Bough1" type="MeshInstance3D"]
+position = Vector3(0, 0.2475, 0)
+rotation = Vector3(0, 0.53, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+scale = Vector3(3.69628, 1.4625, 3.65156)
+
+[node name="Part29" parent="Bough1" type="MeshInstance3D"]
+position = Vector3(0, 0.7425, 0)
+rotation = Vector3(0, 0.53, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_17")
+scale = Vector3(3.18544, 1.4625, 3.10288)
+
+[node name="Bough2" parent="." type="Area3D" groups=["crown"]]
+position = Vector3(1.9, 4.15, 0.8)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Part31" parent="Bough2" type="CollisionShape3D"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_18")
+
+[node name="Part32" parent="Bough2" type="MeshInstance3D"]
+position = Vector3(0, -0.345, 0)
+rotation = Vector3(0, 1.06, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_12")
+scale = Vector3(3.25, 1.495, 3.25)
+
+[node name="Part33" parent="Bough2" type="MeshInstance3D"]
+position = Vector3(0, 0.253, 0)
+rotation = Vector3(0, 1.06, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+scale = Vector3(2.7937, 1.495, 2.7599)
+
+[node name="Part34" parent="Bough2" type="MeshInstance3D"]
+position = Vector3(0, 0.759, 0)
+rotation = Vector3(0, 1.06, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_15")
+scale = Vector3(2.4076, 1.495, 2.3452)
+
+[node name="Bough3" parent="." type="Area3D" groups=["crown"]]
+position = Vector3(-0.4, 5.38, 1.43)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Part36" parent="Bough3" type="CollisionShape3D"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_19")
+
+[node name="Part37" parent="Bough3" type="MeshInstance3D"]
+position = Vector3(0, -0.345, 0)
+rotation = Vector3(0, 1.59, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_12")
+scale = Vector3(3.4, 1.495, 3.4)
+
+[node name="Part38" parent="Bough3" type="MeshInstance3D"]
+position = Vector3(0, 0.253, 0)
+rotation = Vector3(0, 1.59, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+scale = Vector3(2.92264, 1.495, 2.88728)
+
+[node name="Part39" parent="Bough3" type="MeshInstance3D"]
+position = Vector3(0, 0.759, 0)
+rotation = Vector3(0, 1.59, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_17")
+scale = Vector3(2.51872, 1.495, 2.45344)
+
+[node name="Bough4" parent="." type="Area3D" groups=["crown"]]
+position = Vector3(0.16, 6.2, 0.05)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="Part41" parent="Bough4" type="CollisionShape3D"]
+position = Vector3(0, 0, 0)
+shape = SubResource("BoxShape3D_20")
+
+[node name="Part42" parent="Bough4" type="MeshInstance3D"]
+position = Vector3(0, -0.36, 0)
+rotation = Vector3(0, 2.12, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_12")
+scale = Vector3(3.85, 1.56, 3.85)
+
+[node name="Part43" parent="Bough4" type="MeshInstance3D"]
+position = Vector3(0, 0.264, 0)
+rotation = Vector3(0, 2.12, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+scale = Vector3(3.30946, 1.56, 3.26942)
+
+[node name="Part44" parent="Bough4" type="MeshInstance3D"]
+position = Vector3(0, 0.792, 0)
+rotation = Vector3(0, 2.12, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_15")
+scale = Vector3(2.85208, 1.56, 2.77816)
