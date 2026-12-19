@@ -2,13 +2,19 @@
 
 `godot-3d` 是新版独立开发线。首个 Demo 将在穷桑遗迹验证固定斜俯视角下的叙事探索、空间解谜与跨轮认知。
 
+## 在线试玩
+
+在桌面版 Chrome 或 Edge 打开 [P0-01 在线试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/)。首次加载需要下载引擎和场景，进入画面后点击游戏区域，用 WASD 移动。
+
+推送到 `godot-3d` 后，[GitHub Actions](https://github.com/zenhanyin/dahuang-lunhui-reborn/actions/workflows/pages.yml?query=branch%3Agodot-3d) 自动执行场景测试、导出单线程 Web 版本并发布到 GitHub Pages。测试或导出失败时保留上次成功发布的版本。`main` 不触发这条工作流。
+
 ## 打开工程
 
 用 Godot 4.6.1 标准版导入 [game/project.godot](game/project.godot)，按 F5 启动 P0-01 基础移动与空间探索测试场。建议先独立走一遍，再查看测试路线。
 
 WASD 移动，两键组合斜行。按 Tab 或点击右上角“调试”调整参数，Esc 收起。R 或“重置”回到出生点，保留参数与原场景。刷新页面或重启工程恢复默认值。
 
-## Windows 浏览器试玩
+## Windows 本地试玩
 
 已解压试玩包或本机已导出时，双击 `Play-Web.cmd`。保持命令窗口开启，在 Chrome 或 Edge 打开 [本机试玩](http://127.0.0.1:8716/)，点击画面后操作。若切出页面，请重新聚焦后再按移动键。只提供本机访问，关闭服务窗口即可停止。
 
