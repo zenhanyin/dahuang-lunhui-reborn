@@ -4,9 +4,12 @@
 
 ## 在线试玩
 
-在桌面版 Chrome 或 Edge 打开 [P0-01 在线试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/)。首次加载需要下载引擎和场景，进入画面后点击游戏区域，用 WASD 移动。
+- [P0-ART-01 · 桑下驿美术验证](https://zenhanyin.github.io/dahuang-lunhui-reborn/art-lab/)　数字键 1–4 切换镜头，5–8 对照风格，T 自动巡游。[实验工程与操作说明](https://github.com/zenhanyin/dahuang-lunhui-reborn/tree/experiment/p0-art-01/art-lab)
+- [P0-01 · 基础移动与空间探索](https://zenhanyin.github.io/dahuang-lunhui-reborn/)　WASD 移动，Tab 调试，R 重置。
 
-推送到 `godot-3d` 后，[GitHub Actions](https://github.com/zenhanyin/dahuang-lunhui-reborn/actions/workflows/pages.yml?query=branch%3Agodot-3d) 自动执行场景测试、导出单线程 Web 版本并发布到 GitHub Pages。测试或导出失败时保留上次成功发布的版本。`main` 不触发这条工作流。
+推荐使用桌面版 Chrome 或 Edge。首次加载需下载引擎和场景，进入后点击画面再操作。
+
+推送到 `godot-3d` 或 `experiment/p0-art-01` 时，[GitHub Actions](https://github.com/zenhanyin/dahuang-lunhui-reborn/actions/workflows/pages.yml) 从两个分支分别构建对应工程。两个版本均通过检查后一起发布，任一失败则保留上次成功的站点。每个入口下的 `version.txt` 记录对应的提交号。修改工作流时请同步两个分支的 `.github/workflows/pages.yml`。旧版 `main` 不参与部署。
 
 ## 打开工程
 
