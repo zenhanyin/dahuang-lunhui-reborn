@@ -2,7 +2,7 @@ name: Godot Web to Pages
 
 on:
   push:
-    branches: [godot-3d]
+    branches: [godot-3d, experiment/p0-art-01]
 
 permissions: {}
 
@@ -17,8 +17,19 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      # A Pages deployment replaces the whole site. Always publish both
+      # branch tips together, including when a queued run supersedes a push.
+      - name: Check out P0-01
+        uses: actions/checkout@v6
         with:
+          ref: godot-3d
+          persist-credentials: false
+
+      - name: Check out P0-ART-01
+        uses: actions/checkout@v6
+        with:
+          ref: experiment/p0-art-01
+          path: art-source
           persist-credentials: false
 
       - name: Install Godot 4.6.1 and single-threaded Web templates
@@ -45,11 +56,25 @@ jobs:
           grep -Fx 'FIELD_CHECK failures=0' "$RUNNER_TEMP/field.log"
         shell: bash
 
-      - name: Export Web release
+      - name: Import and start the art lab
+        shell: bash
         run: |
-          mkdir -p build/web
+          godot --headless --path art-source/art-lab/game --import
+          timeout 60s godot --headless --path art-source/art-lab/game --quit-after 6 2>&1 | tee "$RUNNER_TEMP/art.log"
+          grep -Fx 'LAB_READY' "$RUNNER_TEMP/art.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/art.log"; then exit 1; fi
+
+      - name: Export both Web releases into one site
+        run: |
+          mkdir -p build/web/art-lab
           godot --headless --path game --export-release Web ../build/web/index.html
-          for ext in html js wasm pck; do test -s "build/web/index.$ext"; done
+          godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
+          for dir in build/web build/web/art-lab; do
+            for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
+          done
+          git rev-parse HEAD > build/web/version.txt
+          git -C art-source rev-parse HEAD > build/web/art-lab/version.txt
+          cp art-source/art-lab/Godot-LICENSES.txt build/web/art-lab/
           cp game/assets/OFL.txt build/web/
           for file in LICENSE.txt COPYRIGHT.txt; do
             curl -fsSL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.6.1-stable/$file" -o "build/web/GODOT-$file"
@@ -68,7 +93,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || '' }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
