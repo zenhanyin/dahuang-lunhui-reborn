@@ -1,8 +1,10 @@
 # 桑下驿 · P0-ART-01 尺度与风格小样
 
-独立 Godot 4.6.1 工程。主场景为 game/art_01.tscn。只验证男性 V0.3 的分件比例样模、视野、材质与平地模拟跳跃。未接入 P0-01，未配置公网部署。
+[直接试玩桑下驿](https://zenhanyin.github.io/dahuang-lunhui-reborn/art-lab/) · [对照 P0-01 空间探索](https://zenhanyin.github.io/dahuang-lunhui-reborn/)
 
-## 桌面试玩
+独立 Godot 4.6.1 工程。主场景为 game/art_01.tscn。只验证男性 V0.3 的分件比例样模、视野、材质与平地模拟跳跃。浏览器点击画面后按 T 巡游，下表列出全部操作。
+
+## Windows 本地试玩
 
 完整解压 Web 包。安装 Python 3.10+ 的 Windows 电脑双击 Play-Web.cmd，保持命令窗口开启。也可在包根目录运行 python -B tests/serve.py，打开窗口中显示的本机地址。每次启动自动选择空闲端口。使用 Chrome 或 Edge，点击画面后操作。关闭服务窗口即可停止。浏览器界面使用系统字体，原生编辑器下只提供快捷键。
 
