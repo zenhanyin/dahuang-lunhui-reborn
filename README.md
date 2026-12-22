@@ -4,13 +4,14 @@
 
 ## 在线试玩
 
+- [P0-ART-04 · 扩建日晷市场与千鸟森](https://zenhanyin.github.io/dahuang-lunhui-reborn/market-lab/)　WASD 移动，空格跳跃，C 切换人群，向东穿过鸟纹旗进入千鸟森。[实验工程与操作说明](https://github.com/zenhanyin/dahuang-lunhui-reborn/tree/experiment/p0-art-04/market-lab)
 - [P0-ART-02 · 穷桑日晷市街](https://zenhanyin.github.io/dahuang-lunhui-reborn/street-lab/)　WASD 移动，Shift 跑，T 自动登台，B 归驿，1 / 2 切换镜头。[实验工程与操作说明](https://github.com/zenhanyin/dahuang-lunhui-reborn/tree/experiment/p0-art-02/street-lab)
 - [P0-ART-01 · 桑下驿美术验证](https://zenhanyin.github.io/dahuang-lunhui-reborn/art-lab/)　数字键 1–4 切换镜头，5–8 对照风格，T 自动巡游。[实验工程与操作说明](https://github.com/zenhanyin/dahuang-lunhui-reborn/tree/experiment/p0-art-01/art-lab)
 - [P0-01 · 基础移动与空间探索](https://zenhanyin.github.io/dahuang-lunhui-reborn/)　WASD 移动，Tab 调试，R 重置。
 
 推荐使用桌面版 Chrome 或 Edge。首次加载需下载引擎和场景，进入后点击画面再操作。
 
-推送到 `godot-3d`、`experiment/p0-art-01` 或 `experiment/p0-art-02` 时，[GitHub Actions](https://github.com/zenhanyin/dahuang-lunhui-reborn/actions/workflows/pages.yml) 从三个分支分别构建对应工程。三个版本均通过检查后一起发布，任一失败则保留上次成功的站点。每个入口下的 `version.txt` 记录对应的提交号。修改工作流时请同步三个分支的 `.github/workflows/pages.yml`。旧版 `main` 不参与部署。
+推送到 `godot-3d`、`experiment/p0-art-01`、`experiment/p0-art-02` 或 `experiment/p0-art-04` 时，[GitHub Actions](https://github.com/zenhanyin/dahuang-lunhui-reborn/actions/workflows/pages.yml) 从四个分支分别构建对应工程。四个版本均通过检查后一起发布，任一失败则保留上次成功的站点。每个入口下的 `version.txt` 记录对应的提交号。修改工作流时请同步四个分支的 `.github/workflows/pages.yml`。旧版 `main` 不参与部署。
 
 ## 打开工程
 
