@@ -2,7 +2,7 @@ name: Godot Web to Pages
 
 on:
   push:
-    branches: [godot-3d, experiment/p0-art-01, experiment/p0-art-02]
+    branches: [godot-3d, experiment/p0-art-01, experiment/p0-art-02, experiment/p0-art-04]
 
 permissions: {}
 
@@ -37,6 +37,13 @@ jobs:
         with:
           ref: experiment/p0-art-02
           path: street-source
+          persist-credentials: false
+
+      - name: Check out P0-ART-04
+        uses: actions/checkout@v6
+        with:
+          ref: experiment/p0-art-04
+          path: market-source
           persist-credentials: false
 
       - name: Install Godot 4.6.1 and single-threaded Web templates
@@ -80,18 +87,35 @@ jobs:
           grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/street.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/street.log"; then exit 1; fi
 
-      - name: Export all three Web releases into one site
+      - name: Check the expanded market, stairs and forest crossing
+        working-directory: market-source/market-lab
+        shell: bash
         run: |
-          mkdir -p build/web/art-lab build/web/street-lab
+          godot --headless --path game --import
+          timeout 60s godot --headless --path game --script ../tests/transfer.gd 2>&1 | tee "$RUNNER_TEMP/transfer.log"
+          grep -Fx 'PASS transfers=12' "$RUNNER_TEMP/transfer.log"
+          timeout 60s godot --headless --path game --script ../tests/check_clearance.gd 2>&1 | tee "$RUNNER_TEMP/clearance.log"
+          grep -Fx 'ERRORS=0' "$RUNNER_TEMP/clearance.log"
+          timeout 60s godot --headless --path game --fixed-fps 60 --quit-after 4000 -- --audit 2>&1 | tee "$RUNNER_TEMP/market.log"
+          grep -E '^TOUR_END .*back=false ' "$RUNNER_TEMP/market.log"
+          grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/market.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP"/{transfer,clearance,market}.log; then exit 1; fi
+
+      - name: Export all four Web releases into one site
+        run: |
+          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab
           godot --headless --path game --export-release Web ../build/web/index.html
           godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
           godot --headless --path street-source/street-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/street-lab/index.html"
-          for dir in build/web build/web/art-lab build/web/street-lab; do
+          godot --headless --path market-source/market-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/market-lab/index.html"
+          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab; do
             for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
           done
           git rev-parse HEAD > build/web/version.txt
           git -C art-source rev-parse HEAD > build/web/art-lab/version.txt
           git -C street-source rev-parse HEAD > build/web/street-lab/version.txt
+          git -C market-source rev-parse HEAD > build/web/market-lab/version.txt
+          cp market-source/market-lab/Godot-LICENSES.txt build/web/market-lab/
           cp street-source/street-lab/Godot-LICENSES.txt build/web/street-lab/
           cp art-source/art-lab/Godot-LICENSES.txt build/web/art-lab/
           cp game/assets/OFL.txt build/web/
@@ -112,7 +136,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || '' }}
+      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || github.ref_name == 'experiment/p0-art-04' && 'market-lab/' || '' }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
