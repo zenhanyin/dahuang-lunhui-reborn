@@ -2,7 +2,7 @@ name: Godot Web to Pages
 
 on:
   push:
-    branches: [godot-3d, experiment/p0-art-01]
+    branches: [godot-3d, experiment/p0-art-01, experiment/p0-art-02]
 
 permissions: {}
 
@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # A Pages deployment replaces the whole site. Always publish both
+      # A Pages deployment replaces the whole site. Always publish all
       # branch tips together, including when a queued run supersedes a push.
       - name: Check out P0-01
         uses: actions/checkout@v6
@@ -30,6 +30,13 @@ jobs:
         with:
           ref: experiment/p0-art-01
           path: art-source
+          persist-credentials: false
+
+      - name: Check out P0-ART-02
+        uses: actions/checkout@v6
+        with:
+          ref: experiment/p0-art-02
+          path: street-source
           persist-credentials: false
 
       - name: Install Godot 4.6.1 and single-threaded Web templates
@@ -64,16 +71,28 @@ jobs:
           grep -Fx 'LAB_READY' "$RUNNER_TEMP/art.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/art.log"; then exit 1; fi
 
-      - name: Export both Web releases into one site
+      - name: Verify the street route in both directions
+        shell: bash
         run: |
-          mkdir -p build/web/art-lab
+          godot --headless --path street-source/street-lab/game --import
+          timeout 60s godot --headless --path street-source/street-lab/game --fixed-fps 60 --quit-after 3500 -- --audit 2>&1 | tee "$RUNNER_TEMP/street.log"
+          grep -E '^TOUR_END .*back=false ' "$RUNNER_TEMP/street.log"
+          grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/street.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/street.log"; then exit 1; fi
+
+      - name: Export all three Web releases into one site
+        run: |
+          mkdir -p build/web/art-lab build/web/street-lab
           godot --headless --path game --export-release Web ../build/web/index.html
           godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
-          for dir in build/web build/web/art-lab; do
+          godot --headless --path street-source/street-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/street-lab/index.html"
+          for dir in build/web build/web/art-lab build/web/street-lab; do
             for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
           done
           git rev-parse HEAD > build/web/version.txt
           git -C art-source rev-parse HEAD > build/web/art-lab/version.txt
+          git -C street-source rev-parse HEAD > build/web/street-lab/version.txt
+          cp street-source/street-lab/Godot-LICENSES.txt build/web/street-lab/
           cp art-source/art-lab/Godot-LICENSES.txt build/web/art-lab/
           cp game/assets/OFL.txt build/web/
           for file in LICENSE.txt COPYRIGHT.txt; do
@@ -93,7 +112,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || '' }}
+      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || '' }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
