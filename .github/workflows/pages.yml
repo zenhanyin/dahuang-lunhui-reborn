@@ -18,7 +18,7 @@ jobs:
       contents: read
     steps:
       # A Pages deployment replaces the whole site. Always publish all
-      # five demos from this commit and the three archived releases.
+      # six demos from this commit and the three archived releases.
       - name: Check out P0-01
         uses: actions/checkout@v6
         with:
@@ -101,9 +101,9 @@ jobs:
           grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/market.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP"/{transfer,clearance,market}.log; then exit 1; fi
 
-      - name: Export all five Web releases into one site
+      - name: Export all six Web releases into one site
         run: |
-          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02
+          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02 build/web/qs-r1
           godot --headless --path game --export-release Web ../build/web/index.html
           godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
           godot --headless --path street-source/street-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/street-lab/index.html"
@@ -114,7 +114,17 @@ jobs:
           sed -i 's/lang="en"/lang="zh-CN"/' build/web/qs-02/index.html
           cp qs-02/{credits,Godot-LICENSES}.txt build/web/qs-02/
           git rev-parse HEAD > build/web/qs-02/version.txt
-          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02; do
+          godot --headless --path qs-r1/game --import
+          timeout 60s godot --headless --path qs-r1/game --quit-after 8 > "$RUNNER_TEMP/qs-r1.log" 2>&1
+          cat "$RUNNER_TEMP/qs-r1.log"
+          grep -Fx 'LAB_READY' "$RUNNER_TEMP/qs-r1.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/qs-r1.log"; then exit 1; fi
+          godot --headless --path qs-r1/game --export-release Web "$GITHUB_WORKSPACE/build/web/qs-r1/index.html"
+          grep -Fq 'P0-QS-OPT-01-R1' build/web/qs-r1/index.html
+          sed -i 's/lang="en"/lang="zh-CN"/' build/web/qs-r1/index.html
+          cp qs-r1/{credits,Godot-LICENSES}.txt build/web/qs-r1/
+          git rev-parse HEAD > build/web/qs-r1/version.txt
+          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02 build/web/qs-r1; do
             for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
           done
           git rev-parse HEAD > build/web/version.txt
@@ -142,7 +152,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}qs-02/
+      url: ${{ steps.deployment.outputs.page_url }}qs-r1/
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4

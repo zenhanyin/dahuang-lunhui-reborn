@@ -1,0 +1,22 @@
+《大荒轮回录 2.0》 穷桑 · P0-QS-OPT-01-R1
+桌面网页试玩
+
+引擎
+Godot Engine 4.6.1 (MIT). Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+引擎及第三方许可全文见同目录 Godot-LICENSES.txt
+https://godotengine.org/license/
+
+配乐及环境声
+项目自制《溪畔至梧桐》与《朝市》。
+《朝市》、市集背景、磬声及部分森林环境和鸟类音效使用 OpenAI Sound 生成的项目素材，经剪辑与混音。
+
+外部音效（CC0 1.0）
+Kenney · Impact Sounds / RPG Audio / Interface Sounds
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+https://opengameart.org/content/interface-sounds
+Kimskell · Sparrows01.wav（取片段并做淡化、均衡）
+https://freesound.org/people/Kimskell/sounds/628949/
+https://creativecommons.org/publicdomain/zero/1.0/
+以上 CC0 标注仅指所列外部音效。
