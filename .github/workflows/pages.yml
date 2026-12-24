@@ -17,33 +17,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      # A Pages deployment replaces the whole site. Always publish all
-      # six demos from this commit and the three archived releases.
-      - name: Check out P0-01
+      - name: Check out the current playtest
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Check out P0-ART-01
-        uses: actions/checkout@v6
-        with:
-          ref: refs/tags/archive/p0-art-01
-          path: art-source
-          persist-credentials: false
-
-      - name: Check out P0-ART-02
-        uses: actions/checkout@v6
-        with:
-          ref: refs/tags/archive/p0-art-02
-          path: street-source
-          persist-credentials: false
-
-      - name: Check out P0-ART-04
-        uses: actions/checkout@v6
-        with:
-          ref: refs/tags/archive/p0-art-04
-          path: market-source
           persist-credentials: false
 
       - name: Install Godot 4.6.1 and single-threaded Web templates
@@ -63,85 +39,43 @@ jobs:
           mkdir -p "$dest"
           unzip -qj templates.tpz templates/web_nothreads_{debug,release}.zip -d "$dest"
 
-      - name: Import project and run field tests
-        run: |
-          godot --headless --path game --import
-          timeout 90s godot --headless --path game --fixed-fps 60 --script ../tests/field.gd | tee "$RUNNER_TEMP/field.log"
-          grep -Fx 'FIELD_CHECK failures=0' "$RUNNER_TEMP/field.log"
+      - name: Check the current playtest and publish one build at the site root
         shell: bash
-
-      - name: Import and start the art lab
-        shell: bash
+        env:
+          PROJECT: qs-r1
+          VERSION: P0-QS-OPT-01-R1
         run: |
-          godot --headless --path art-source/art-lab/game --import
-          timeout 60s godot --headless --path art-source/art-lab/game --quit-after 6 2>&1 | tee "$RUNNER_TEMP/art.log"
-          grep -Fx 'LAB_READY' "$RUNNER_TEMP/art.log"
-          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/art.log"; then exit 1; fi
+          godot --headless --path "$PROJECT/game" --import
+          timeout 60s godot --headless --path "$PROJECT/game" --quit-after 8 2>&1 | tee "$RUNNER_TEMP/start.log"
+          grep -Fx 'LAB_READY' "$RUNNER_TEMP/start.log"
+          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/start.log"; then exit 1; fi
 
-      - name: Verify the street route in both directions
-        shell: bash
-        run: |
-          godot --headless --path street-source/street-lab/game --import
-          timeout 60s godot --headless --path street-source/street-lab/game --fixed-fps 60 --quit-after 3500 -- --audit 2>&1 | tee "$RUNNER_TEMP/street.log"
-          grep -E '^TOUR_END .*back=false ' "$RUNNER_TEMP/street.log"
-          grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/street.log"
-          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/street.log"; then exit 1; fi
-
-      - name: Check the expanded market, stairs and forest crossing
-        working-directory: market-source/market-lab
-        shell: bash
-        run: |
-          godot --headless --path game --import
-          timeout 60s godot --headless --path game --script ../tests/transfer.gd 2>&1 | tee "$RUNNER_TEMP/transfer.log"
-          grep -Fx 'PASS transfers=12' "$RUNNER_TEMP/transfer.log"
-          timeout 60s godot --headless --path game --script ../tests/check_clearance.gd 2>&1 | tee "$RUNNER_TEMP/clearance.log"
-          grep -Fx 'ERRORS=0' "$RUNNER_TEMP/clearance.log"
-          timeout 60s godot --headless --path game --fixed-fps 60 --quit-after 4000 -- --audit 2>&1 | tee "$RUNNER_TEMP/market.log"
-          grep -E '^TOUR_END .*back=false ' "$RUNNER_TEMP/market.log"
-          grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/market.log"
-          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP"/{transfer,clearance,market}.log; then exit 1; fi
-
-      - name: Export all six Web releases into one site
-        run: |
-          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02 build/web/qs-r1
-          godot --headless --path game --export-release Web ../build/web/index.html
-          godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
-          godot --headless --path street-source/street-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/street-lab/index.html"
-          godot --headless --path market-source/market-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/market-lab/index.html"
-          godot --headless --path qs-02/game --import
-          godot --headless --path qs-02/game --export-release Web "$GITHUB_WORKSPACE/build/web/qs-02/index.html"
-          grep -Fq 'P0-QS-02' build/web/qs-02/index.html
-          sed -i 's/lang="en"/lang="zh-CN"/' build/web/qs-02/index.html
-          cp qs-02/{credits,Godot-LICENSES}.txt build/web/qs-02/
-          git rev-parse HEAD > build/web/qs-02/version.txt
-          godot --headless --path qs-r1/game --import
-          timeout 60s godot --headless --path qs-r1/game --quit-after 8 > "$RUNNER_TEMP/qs-r1.log" 2>&1
-          cat "$RUNNER_TEMP/qs-r1.log"
-          grep -Fx 'LAB_READY' "$RUNNER_TEMP/qs-r1.log"
-          if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP/qs-r1.log"; then exit 1; fi
-          godot --headless --path qs-r1/game --export-release Web "$GITHUB_WORKSPACE/build/web/qs-r1/index.html"
-          grep -Fq 'P0-QS-OPT-01-R1' build/web/qs-r1/index.html
-          sed -i 's/lang="en"/lang="zh-CN"/' build/web/qs-r1/index.html
-          cp qs-r1/{credits,Godot-LICENSES}.txt build/web/qs-r1/
-          git rev-parse HEAD > build/web/qs-r1/version.txt
-          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02 build/web/qs-r1; do
-            for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
+          # A fresh directory excludes local exports. Keep the URL stable but
+          # isolate cached engine, pack, icons and audio worklets by revision.
+          out="$RUNNER_TEMP/site"
+          mkdir "$out"
+          name="play-${GITHUB_SHA:0:12}"
+          godot --headless --path "$PROJECT/game" --export-release Web "$out/$name.html"
+          for ext in html js wasm pck audio.worklet.js audio.position.worklet.js; do
+            test -s "$out/$name.$ext"
           done
-          git rev-parse HEAD > build/web/version.txt
-          git -C art-source rev-parse HEAD > build/web/art-lab/version.txt
-          git -C street-source rev-parse HEAD > build/web/street-lab/version.txt
-          git -C market-source rev-parse HEAD > build/web/market-lab/version.txt
-          cp market-source/market-lab/Godot-LICENSES.txt build/web/market-lab/
-          cp street-source/street-lab/Godot-LICENSES.txt build/web/street-lab/
-          cp art-source/art-lab/Godot-LICENSES.txt build/web/art-lab/
-          cp game/assets/OFL.txt build/web/
-          for file in LICENSE.txt COPYRIGHT.txt; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.6.1-stable/$file" -o "build/web/GODOT-$file"
+          mv "$out/$name.html" "$out/index.html"
+          sed -i 's/lang="en"/lang="zh-CN"/' "$out/index.html"
+          grep -Fq "$VERSION" "$out/index.html"
+          grep -Fq "$name.js" "$out/index.html"
+          cp "$PROJECT"/{credits,Godot-LICENSES}.txt "$out/"
+          echo "$GITHUB_SHA" > "$out/version.txt"
+
+          # Keep bookmarks working without hosting a second copy of any game.
+          for old in art-lab street-lab market-lab qs-02 qs-r1; do
+            install -Dm644 .github/pages/redirect.html "$out/$old/index.html"
           done
+          test "$(find "$out" -name '*.pck' | wc -l)" -eq 1
+          test "$(find "$out" -name '*.wasm' | wc -l)" -eq 1
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: build/web
+          path: ${{ runner.temp }}/site
 
   deploy:
     needs: build
@@ -152,7 +86,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}qs-r1/
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4

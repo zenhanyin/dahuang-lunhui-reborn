@@ -1,6 +1,6 @@
 # 大荒轮回录 2.0 · 穷桑 P0-QS-OPT-01-R1
 
-[打开网页试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/qs-r1/) · [制作与授权](credits.txt) · [引擎许可](Godot-LICENSES.txt)
+[打开网页试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/) · [制作与授权](credits.txt) · [引擎许可](Godot-LICENSES.txt)
 
 从桑下驿往南到井边，沿石路往西找靛蓝边的晾毡和木鱼板。往北走，在街口右转过旧门，到市场旁听借盆或登上观象台。从市场北街往东穿过双旗进入千鸟森，沿溪畔和古树拱根寻找鸣鸟谷。
 

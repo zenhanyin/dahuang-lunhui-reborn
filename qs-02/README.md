@@ -1,6 +1,6 @@
 # 大荒轮回录 2.0 · 穷桑 P0-QS-02
 
-[桌面浏览器试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/qs-02/) · [制作与音源](credits.txt) · [Godot 与第三方许可](Godot-LICENSES.txt)
+历史版本，当前试玩见[项目首页](../README.md) · [制作与音源](credits.txt) · [Godot 与第三方许可](Godot-LICENSES.txt)
 
 建议使用电脑和键盘，打开后按任意移动键启声。从桑下驿向北走到街口，右转去日晷市场。两摊前停步旁听，上石阶看观象台，从市场东口进入千鸟森。沿原路可回城。
 
