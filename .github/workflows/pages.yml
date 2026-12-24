@@ -2,7 +2,7 @@ name: Godot Web to Pages
 
 on:
   push:
-    branches: [godot-3d, experiment/p0-art-01, experiment/p0-art-02, experiment/p0-art-04]
+    branches: [godot-3d]
 
 permissions: {}
 
@@ -18,31 +18,31 @@ jobs:
       contents: read
     steps:
       # A Pages deployment replaces the whole site. Always publish all
-      # branch tips together, including when a queued run supersedes a push.
+      # five demos from this commit and the three archived releases.
       - name: Check out P0-01
         uses: actions/checkout@v6
         with:
-          ref: godot-3d
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Check out P0-ART-01
         uses: actions/checkout@v6
         with:
-          ref: experiment/p0-art-01
+          ref: refs/tags/archive/p0-art-01
           path: art-source
           persist-credentials: false
 
       - name: Check out P0-ART-02
         uses: actions/checkout@v6
         with:
-          ref: experiment/p0-art-02
+          ref: refs/tags/archive/p0-art-02
           path: street-source
           persist-credentials: false
 
       - name: Check out P0-ART-04
         uses: actions/checkout@v6
         with:
-          ref: experiment/p0-art-04
+          ref: refs/tags/archive/p0-art-04
           path: market-source
           persist-credentials: false
 
@@ -142,7 +142,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || github.ref_name == 'experiment/p0-art-04' && 'market-lab/' || 'qs-02/' }}
+      url: ${{ steps.deployment.outputs.page_url }}qs-02/
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
