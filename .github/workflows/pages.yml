@@ -101,14 +101,20 @@ jobs:
           grep -E '^TOUR_END .*back=true ' "$RUNNER_TEMP/market.log"
           if grep -E '^(SCRIPT )?ERROR:' "$RUNNER_TEMP"/{transfer,clearance,market}.log; then exit 1; fi
 
-      - name: Export all four Web releases into one site
+      - name: Export all five Web releases into one site
         run: |
-          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab
+          mkdir -p build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02
           godot --headless --path game --export-release Web ../build/web/index.html
           godot --headless --path art-source/art-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/art-lab/index.html"
           godot --headless --path street-source/street-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/street-lab/index.html"
           godot --headless --path market-source/market-lab/game --export-release Web "$GITHUB_WORKSPACE/build/web/market-lab/index.html"
-          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab; do
+          godot --headless --path qs-02/game --import
+          godot --headless --path qs-02/game --export-release Web "$GITHUB_WORKSPACE/build/web/qs-02/index.html"
+          grep -Fq 'P0-QS-02' build/web/qs-02/index.html
+          sed -i 's/lang="en"/lang="zh-CN"/' build/web/qs-02/index.html
+          cp qs-02/{credits,Godot-LICENSES}.txt build/web/qs-02/
+          git rev-parse HEAD > build/web/qs-02/version.txt
+          for dir in build/web build/web/art-lab build/web/street-lab build/web/market-lab build/web/qs-02; do
             for ext in html js wasm pck; do test -s "$dir/index.$ext"; done
           done
           git rev-parse HEAD > build/web/version.txt
@@ -136,7 +142,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || github.ref_name == 'experiment/p0-art-04' && 'market-lab/' || '' }}
+      url: ${{ steps.deployment.outputs.page_url }}${{ github.ref_name == 'experiment/p0-art-01' && 'art-lab/' || github.ref_name == 'experiment/p0-art-02' && 'street-lab/' || github.ref_name == 'experiment/p0-art-04' && 'market-lab/' || 'qs-02/' }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
