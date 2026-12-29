@@ -8,6 +8,8 @@ var pair=[]
 var slots=[]
 var swap:=false
 var cheeks:=0
+const FACES=["Fisher","Potter"]
+var old_faces:=true
 var close:=0
 var points={}
 var basin:MeshInstance3D
@@ -92,9 +94,14 @@ func dress():
 		var cloth=Cast.PEOPLE[Cast.CAST[ROLES[1-i if swap else i]]].outfit
 		person.coat.mesh=meshes[cloth+"Coat"]
 		for sleeve in person.arms:sleeve.mesh=meshes[cloth+"Sleeve"]
+	fit_marks()
+
+func fit_marks():
+	for i in pair.size():
+		var person=pair[i]
 		var mark=cheeks if cheeks>0 else Cast.PEOPLE[Cast.CAST[ROLES[i]]].mark
 		person.tint.visible=mark!=0
-		if mark:person.tint.mesh=meshes["Cheeks"+str(mark)]
+		if mark:person.tint.mesh=meshes[("Cheeks" if old_faces else FACES[i])+str(mark)]
 
 
 func layout(mode,bodies):

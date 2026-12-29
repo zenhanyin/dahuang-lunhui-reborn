@@ -125,6 +125,7 @@ var stats := []
 var hits := 0
 
 
+var house=preload("res://yellow.gd").new()
 func _ready():
 	cover.setup(cam)
 	for j in 3:
@@ -140,12 +141,19 @@ func _ready():
 	load_shapes("res://street.bin")
 	load_shapes("res://atelier.bin")
 	load_shapes("res://stride.bin")
+	load_shapes("res://feather.bin")
+	load_shapes("res://boy06.bin")
+	load_shapes("res://portraits.bin")
+	load_shapes("res://hero.bin")
 	load_shapes("res://wood.bin")
 	load_shapes("res://hollow.bin")
 	load_shapes("res://birds.bin")
 	load_shapes("res://fair.bin")
 	load_shapes("res://kit.bin")
 	load_shapes("res://home.bin")
+	load_shapes("res://yellow.bin")
+	load_shapes("res://morning.bin")
+	load_shapes("res://note.bin")
 	load_shapes("res://boundary.bin")
 	load_shapes("res://borrow.bin")
 	load_shapes("res://residents.bin")
@@ -155,11 +163,13 @@ func _ready():
 	bounds=JSON.parse_string(FileAccess.get_file_as_string("res://bounds.bin"))
 	study.setup(self)
 	gait.setup(self)
+	bind_looks()
 	market.add_child(stage)
 	set_crowd(1)
 	plant()
 	var groups={}
 	for row in JSON.parse_string(FileAccess.get_file_as_string("res://arcade.bin")):
+		if house.replace_row(row):continue
 		var name_key=row[0]
 		if not groups.has(name_key): groups[name_key]=[]
 		groups[name_key].append(Transform3D(Basis(Vector3.UP,row[4]).scaled(Vector3(row[6] if row.size()>6 else 1.,row[5] if row.size()>5 else 1.,row[7] if row.size()>7 else 1.)),Vector3(row[1],row[2],row[3])))
@@ -176,6 +186,7 @@ func _ready():
 		mi.material_override=shades[2 if key in cover.BROAD else 1]
 		market.add_child(mi)
 		pieces[key]=mi
+	house.attach(self)
 	var overlay=CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(veil)
@@ -183,10 +194,14 @@ func _ready():
 	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	veil.color=Color(0.067,0.148,0.132,0)
 	if web:
-		for file in ["hud","dialogue"]:
+		for file in ["journey","dialogue","finish"]:
 			JavaScriptBridge.eval(FileAccess.get_file_as_string("res://"+file+".js"),true)
 		foley.setup()
-	place_actor(ORIGIN,PI)
+	if web:
+		crossing.setup(self)
+		place_actor(Vector2(-10.55,12.04),.42)
+		crossing.show(self)
+	else:place_actor(ORIGIN,PI)
 	if not DisplayServer.get_name()=="headless":
 		# Submit the market materials once during startup, without moving player or lens.
 		var warm=market.find_children("*","GeometryInstance3D",true,false)
@@ -194,7 +209,6 @@ func _ready():
 		await RenderingServer.frame_post_draw
 		for part in warm:part.extra_cull_margin=0.
 	print("LAB_READY")
-	if "--audit" in OS.get_cmdline_user_args(): tour(false)
 
 func load_shapes(path):
 	var f=FileAccess.open(path,FileAccess.READ)
@@ -257,7 +271,7 @@ func plant():
 	for row in rows:
 		var plot=plots[int(row[6])]
 		if row[6]==1:row[1]+=2.0
-		var key=row[0]
+		var key="BluePair" if row[0]=="Banner" else row[0]
 		if not plot.has(key):plot[key]=[]
 		plot[key].append(Transform3D(Basis(Vector3.UP,row[5]).scaled(Vector3.ONE*row[4]),Vector3(row[1],row[2],row[3])))
 	for side in 2:
@@ -356,100 +370,58 @@ func place_actor(p,angle):
 	select(lens)
 	actor.reset_physics_interpolation()
 
-func reset():
-	gate_lock=false
-	switch_area(false)
-	place_actor(ORIGIN,PI)
+func bind_looks():
+	for item in [[pieces.body,"Tunic03"],[study.neck,"Wrap03"],[pieces.arm1,"Sleeve031"],[pieces["arm-1"],"Sleeve03-1"]]:
+		item[0].mesh=static_props[item[1]]
+	for leg in gait.limbs:
+		for j in 2:
+			leg[j].mesh=static_props[["Breeches03","Calf03"][j]]
+	gait.coat.set_shader_parameter("feather_wrap",true)
+	pieces.head.mesh=static_props.Lighthead
+	pieces.tail.mesh=static_props.Tie06
+	for i in 2:
+		vendors.pair[i].head.mesh=static_props[vendors.FACES[i]]
+	hero.setup(self)
+	hero.outfit(self)
+	vendors.old_faces=false
+	vendors.fit_marks()
 
-func tour(back):
-	gate_lock=false
-	switch_area(false)
-	returning=back
-	view=1 if back else 0
-	place_actor(Vector2(18,-11.25) if back else ORIGIN,0 if back else PI)
-	travel=BACK.duplicate() if back else WALK.duplicate()
-	route_id=0
-	auto_tick=0
-	stats.clear()
-	hits=0
-	rest=0
-	tick_start=Time.get_ticks_usec()
-	frame_last=tick_start
-	draw_peak=0
-	prim_peak=0
-	print("TOUR ",lens," back=",back," rite=",rite)
-
+var hero=preload("res://robes.gd").new()
+var crossing=preload("res://crossing.gd").new()
 func action(k):
 	if transfer>0:return
-	if k==KEY_B or k==KEY_0 or (k>=KEY_3 and k<=KEY_9):return
 	if web:
 		if k==KEY_P:
 			hold=not hold
 			select(lens)
 			return
 		if hold:return
-		if k in [KEY_C,KEY_M,KEY_N,KEY_F,KEY_T,KEY_B,KEY_J,KEY_I,KEY_K,KEY_O,KEY_R,KEY_L,KEY_X,KEY_Y,KEY_Z,KEY_G,KEY_U,KEY_0,KEY_BACKSLASH] or (k>=KEY_3 and k<=KEY_9):return
-	if k==KEY_N:
-		group_test=false
-		speech.restart(vendors)
-	if hold and k==KEY_E and speech.target>=0:
-		hold=false
-		select(lens)
+		if k==KEY_H or (not hidden and k==KEY_ESCAPE):
+			hidden=not hidden
+			select(lens)
+			return
+		# The guide obscures the choices. Never allow hidden confirmations.
+		if not hidden and (k in [KEY_E,KEY_Q,KEY_UP,KEY_DOWN,KEY_ENTER,KEY_KP_ENTER] or (k>=600 and k<700)):return
+		if crossing.key(self,k):return
+		if k not in [KEY_Q,KEY_W,KEY_A,KEY_S,KEY_D,KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_UP,KEY_DOWN,KEY_ESCAPE,KEY_SPACE,KEY_1,KEY_2,KEY_V,KEY_SHIFT,KEY_SEMICOLON] and (k<600 or k>=700):return
 	if k==KEY_SEMICOLON:
-		if not woods and not airborne and not hold and speech.talker<0 and foley.at_dial(actor.position):foley.sound("chime")
+		if not woods and not airborne and speech.talker<0 and foley.at_dial(actor.position):foley.sound("chime")
 		return
 	var was_talking=speech.talker>=0
 	if not woods and vendors.visible and not vendors.close and view!=2 and speech.key(vendors,k):
+		if speech.order:
+			crossing.ask_fish(self)
+			return
 		if not was_talking and speech.talker>=0:foley.sound("open")
 		elif k in [KEY_UP,KEY_DOWN,KEY_Q]:foley.sound("pick")
 		elif k in [KEY_E,KEY_ENTER,KEY_KP_ENTER] or k>=600 and k<700:foley.sound("ok")
 		return
-	if k==KEY_F or k==KEY_N:
-		if k==KEY_N:vendors.restart()
-		focus_stalls()
-		return
-	if not woods and vendors.visible and k in [KEY_X,KEY_L,KEY_Z]:
-		auto_tick=-1
-		view=0
-		vendors.preview(k)
-		select(lens)
-		return
-	if vendors.close and k not in [KEY_P,KEY_H,KEY_SPACE]:
-		vendors.close=0
-		select(lens)
-	var keep_plan=hold and cam.size==34.0 and k in [KEY_C,KEY_H,KEY_M]
 	if k==KEY_SPACE and not hold and not airborne and auto_tick<0:
 		foley.sound("lift")
 		foley.peak=actor.position.y
 		jump=.62
 		vertical_speed=8.1
 		airborne=true
-	if k in [KEY_J,KEY_K,KEY_I]:
-		switch_area(false)
-		gate_lock=false
-		var stops={KEY_J:Vector2(14,19.36),KEY_K:Vector2(5,2.18),KEY_I:Vector2(19,17.6)}
-		view=int(k==KEY_K)
-		place_actor(stops[k],0 if k==KEY_K else PI)
-		return
-	if k==KEY_C:
-		rite=false
-		set_crowd((crowd+1)%3)
-		safe_space()
-		select(lens)
-	if k in [KEY_8,KEY_9,KEY_0]:
-		switch_area(false)
-		view=0
-		var pos={KEY_8:Vector2(18,-5.23),KEY_9:Vector2(5.11,-5.48),KEY_0:Vector2(18,-5.23)}
-		jump=0.0
-		place_actor(pos[k],PI)
-		safe_space()
-		if k==KEY_0:
-			cam.size=34.0
-			cover.update(self)
-			cam.position=Vector3(14.5,1,3.3)+cam.basis.z*35.0
-			cam.reset_physics_interpolation()
-			hold=true
-		return
 	if k==KEY_1 or k==KEY_2:
 		hold=false
 		view=0
@@ -457,32 +429,13 @@ func action(k):
 	if k==KEY_H:
 		hidden=not hidden
 		select(lens)
-	if k==KEY_R:reset()
-	if k==KEY_T:tour(false)
-	if k==KEY_B:tour(true)
-	if k==KEY_P:
-		hold=not hold
-		select(lens)
-	if k==KEY_V or k==KEY_O:
+	if k==KEY_V:
 		hold=false
-		var next=1 if k==KEY_V else 2
+		var next=1
 		view=0 if view==next else next
 		select(lens)
-	if k==KEY_M:
-		rite=not rite
-		set_crowd(2 if rite else 1)
-		safe_space()
-		auto_tick=-1
-		select(lens)
-	if k>=KEY_3 and k<=KEY_7:
-		gate_lock=false
-		switch_area(false)
-		view=1 if k==KEY_6 else 0
-		var loc=MARKS[k-KEY_3]
-		if k==KEY_5:loc=Vector2(18,-5.23)
-		place_actor(loc,0 if k==KEY_6 else (-PI/2 if k in [KEY_4,KEY_7] else PI))
 	if k in [KEY_A,KEY_D,KEY_W,KEY_S]:
-		cam.size=HEIGHTS[lens]
+		if not web:cam.size=HEIGHTS[lens]
 		auto_tick=-1
 		var resume=hold
 		hold=false
@@ -491,7 +444,6 @@ func action(k):
 			view=0
 			select(lens)
 
-	if keep_plan:action(KEY_0)
 
 func _input(e):
 	if e is InputEventKey and e.pressed and not e.echo: action(e.physical_keycode)
@@ -527,7 +479,8 @@ func update_camera(f):
 	var offset=Vector3(0,1.16,2.575 if view==1 else (-3.53 if lens==0 else -2.58))
 	if woods:
 		offset.z=2.1 if view==1 else (-2.32 if lens==0 else -1.77)
-	target=target.lerp((Vector3(7,1,0) if woods else Vector3(14,1,3.5)) if view==2 else actor.position+offset,f)
+	var center=house.frame(self)
+	target=target.lerp((Vector3(7,1,0) if woods else Vector3(14,1,3.5)) if view==2 else (actor.position+offset).lerp(center,smoothstep(0.,1.,house.zoom)),f)
 	if vendors.close:
 		var person=vendors.pair[vendors.close-1].body
 		target=person.position+Vector3.UP
@@ -539,6 +492,7 @@ func covers(r,x,z):
 	return x>=r[0] and x<=r[2] and z>=r[1] and z<=r[3]
 
 func height(x,z):
+	if not woods and x< -7.54 and x> -13.56 and z>9.19 and z<15.43:return house.level(x,z)
 	if woods:return Trail.height(x,z)
 	if z<=-9.55:return 1.5
 	if z< -6.22 and abs(abs(x-18)-4.5)<1.31:return clampf((-z-6.29)/3.26,0,1)*1.5
@@ -547,6 +501,7 @@ func height(x,z):
 	return 0.
 
 func free_at(x,z):
+	if not woods and absf(x+10.55)<3.41 and z>=9.19 and z<=15.13:return house.allows(x,z)
 	if woods:return Trail.free_at(x,z)
 	for p in bodies:
 		if absf(x-p.x)<.62 and Vector2(x,z).distance_squared_to(p)<.3844:return false
@@ -598,14 +553,16 @@ func move_actor(dir,speed,dt):
 		actor.rotation.y=lerp_angle(actor.rotation.y,atan2(dir.x,dir.y),1.-exp(-24.*dt))
 	var actual=Vector2(p.x-actor.position.x,p.z-actor.position.z).length()/dt
 	actor.position=p
+	house.update(self,dt)
 	pose(actual,dt)
+	if web:house.packer.boy(self,dt,actual)
 	var footfall=(floori((prior_phase+.5*PI)/PI)!=floori((phase+.5*PI)/PI)) if gait.legacy else gait.contact>=0
 	if web:
 		foley.motion(p,woods,airborne,was_air,actual,footfall)
 	update_camera(1.-exp(-7.*dt))
 
 func _physics_process(dt):
-	if not hold:solar.advance()
+	if not hold:solar.advance(dt)
 	if web:
 		var pick=JavaScriptBridge.eval("window.pickLab",true)
 		if pick!=null and pick>0:
@@ -625,58 +582,35 @@ func _physics_process(dt):
 	var d=Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))).normalized()
 	if view==1:d=-d
 	var speed=4.8 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.5
-	if auto_tick>=0:
-		auto_tick+=1
-		if auto_tick>2200:
-			push_error("Blocked at "+str(actor.position))
-			auto_tick=-1
-			if not web:get_tree().quit(1)
-			return
-		var delta:Vector2=travel[route_id]-Vector2(actor.position.x,actor.position.z)
-		d=delta.normalized()
-		speed=minf(2.8,delta.length()/dt)
-		if delta.length()<.012:
-			rest+=1
-			speed=0
-			if rest==1:print("CHECK ",route_id," ",actor.position)
-			if rest>=(49 if route_id==travel.size()-1 else (27 if route_id in [0,2,5] else 1)):
-				rest=0
-				route_id+=1
-				if route_id>=travel.size():end_tour()
 	if not woods:study.tick(dt,actor.position,d.length_squared()>.01 or airborne)
+	if not woods:hero.tick(self,dt)
 	walk(d,speed,dt)
+	house.light_sample(self)
 	if not woods and vendors.visible:
 		if transfer>0 or vendors.close or view==2:
 			speech.leave(vendors)
 		else:speech.tick(vendors,actor.position,dt,not airborne and auto_tick<0,cam)
-
-func end_tour():
-	auto_tick=-1
-	stats.sort()
-	var elapsed=(Time.get_ticks_usec()-tick_start)/1000000.
-	if stats.size():
-		print("TOUR_END lens=",cam.size," back=",returning," ritual=",rite," seconds=",elapsed," fps=",stats.size()/elapsed," p95=",stats[int(.95*stats.size())]," max=",stats.back()," long=",hits," draws=",draw_peak," primitives=",prim_peak)
-	if "--audit" in OS.get_cmdline_user_args():
-		if returning:get_tree().quit(0)
-		else:tour(true)
+	if web:crossing.tick(self,dt)
 
 func place_name(p):
+	if not woods and absf(p.x+10.55)<3. and p.z>9.19 and p.z<=14.5:return "家中"
 	if woods:
 		if p.z< -10.35:return "鸣鸟谷"
 		if p.z< -4.1:return "古树拱根"
 		return "溪畔" if p.z<5.95 else "千鸟森 · 林缘"
 	if p.z<(-6.38 if district=="古观象台" else -6.78) and p.x>11.64:return "古观象台"
-	if p.x< -2.8 and p.z>14.7:return "羽部家巷"
+	if p.x< -2.8 and p.z>14.49:return "羽部家巷"
 	if p.z>13:return "井边" if p.x<9 else ("陶坊后街" if p.x>21 else "晾场")
 	if p.x< (10.6 if district=="桑下驿" else 10.15):return "桑下驿"
 	if p.x>27 and p.z> -3:return "东巷"
 	return "日晷市场"
 
 func _process(_dt):
+	if web:crossing.show(self)
 	if web:
 		foley.update(actor.position,woods,speech.talker>=0,hold,crowd!=0,transfer>0)
 		var ui={}
-		if not woods and transfer==0 and vendors.visible and not vendors.close and view!=2:
+		if crossing.scene=="" and not woods and transfer==0 and vendors.visible and not vendors.close and view!=2:
 			ui=speech.model(vendors,cam,actor.position)
 		var packed=JSON.stringify(ui)
 		if packed!=last_ui:
@@ -708,11 +642,3 @@ func _process(_dt):
 		if hint!=last_hint:
 			last_hint=hint
 			JavaScriptBridge.eval("window.pathLabel.textContent="+JSON.stringify(hint),true)
-	if auto_tick>=0 and not hold:
-		var now=Time.get_ticks_usec()
-		var ms=(now-frame_last)/1000.
-		frame_last=now
-		stats.append(ms)
-		if ms>50:hits+=1
-		draw_peak=maxi(draw_peak,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-		prim_peak=maxi(prim_peak,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))

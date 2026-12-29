@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="穷桑 · 日晷市街 · 千鸟森 · 鸣鸟谷 · P0-QS-OPT-01-R1"
+config/name="大荒轮回录 2.0 · 穷桑 · P0-QS-STORY-04"
 run/main_scene="res://market.tscn"
 config/features=PackedStringArray("4.6","GL Compatibility")
 [display]

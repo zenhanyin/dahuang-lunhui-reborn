@@ -2,7 +2,8 @@ extends RefCounted
 # QS-02 trial only. Local X east, Y up, -Z north. No calendar or hour divisions.
 const SAMPLES=[6.5,7.5,9.,12.,15.,17.,21.]
 const TILT=34.*PI/180.
-const SECONDS_PER_TICK=4
+const SUN_RATE=6.
+var fraction:=0.
 var seconds:=8*3600
 var day:=0
 var locked:=-1
@@ -19,9 +20,12 @@ func setup(light,env,materials,terrain):
 	surface.append_array(terrain)
 	apply()
 
-func advance():
+func advance(dt):
 	if locked>=0:return
-	seconds+=SECONDS_PER_TICK
+	fraction+=dt*SUN_RATE
+	if fraction<1.:return
+	seconds+=int(fraction)
+	fraction-=int(fraction)
 	if seconds>=86400:
 		seconds-=86400
 		day+=1

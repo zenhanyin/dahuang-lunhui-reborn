@@ -15,6 +15,12 @@ var nearby=[]
 var target:=-1
 var options=[]
 var selected:=0
+var fish_word=""
+var fish_state=0
+var order=0
+var present_fish=false
+var resting_arm=Vector3.ZERO
+var yielded=0.
 var answer:=""
 var original_yaw:=0.
 var original_head:=Vector3.ZERO
@@ -52,6 +58,10 @@ func finish(v):
 		var a=v.pair[talker]
 		a.body.rotation.y=original_yaw
 		a.head.rotation=original_head
+		if talker==0:
+			a.arms[1].rotation=resting_arm
+			present_fish=false
+			yielded=0.
 		v.set_interrupted(false)
 	talker=-1
 	sample=false
@@ -157,6 +167,7 @@ func begin(v):
 		var a=v.pair[talker]
 		original_yaw=a.body.rotation.y
 		original_head=a.head.rotation
+		if talker==0:resting_arm=a.arms[1].rotation
 		v.set_interrupted(true)
 		set_rows(v)
 
@@ -164,9 +175,18 @@ func set_rows(v):
 	options.clear()
 	selected=0
 	var role=v.ROLES[talker]
+	if role=="fishmonger" and fish_word!="":
+		line_text["two_fish"]=fish_word
+		options.append({"text":"two_fish"})
+		if fish_state==0:
+			line_text["choose_fish"]="今儿我自己挑。"
+			options.append({"text":"choose_fish"})
 	for row in Rules.CHOICES[role]:
 		if not row.has("requires") or heard.has(row.requires):options.append(row)
 	answer=Rules.greeting(role,v)
+	if role=="fishmonger" and fish_state>0:
+		answer="home_fish"
+		line_text[answer]=["","来了？你那两条我给你留着呢。","路上慢点儿，别把水洒了。","你阿姊最怕鱼刺，我可记着呢。"][fish_state]
 	glance=.9 if answer=="fish_after" else 0.
 
 func face(v,player,dt):
@@ -184,15 +204,22 @@ func face(v,player,dt):
 	var weight=1.-exp(-11.*dt)
 	# Keep hands and the dish aligned even if interrupted mid-handover.
 	var hands_busy=v.holder==v.ROLES[talker] or v.state in ["offer","accept","set_down","take"]
-	if not hands_busy:a.body.rotation.y=lerp_angle(a.body.rotation.y,facing,weight)
+	if talker==0 and v.state=="take" and (present_fish or yielded>.001):hands_busy=false
+	if talker==0 and not hands_busy:
+		yielded=lerpf(yielded,1. if present_fish else 0.,1.-exp(-5.6*dt))
+		a.arms[1].rotation=resting_arm.lerp(Vector3(-.83,0.,.62),yielded)
+	if not hands_busy:a.body.rotation.y=lerp_angle(a.body.rotation.y,facing-.63*yielded,weight)
 	var turn=clampf(angle_difference(a.body.rotation.y,facing),-.92,.92)
 	a.head.rotation.y=lerpf(a.head.rotation.y,turn,weight)
-	a.head.rotation.x=lerpf(a.head.rotation.x,.16 if look_at_bowl else -.28,weight)
+	a.head.rotation.x=lerpf(a.head.rotation.x,.16 if look_at_bowl else -.28+.24*yielded,weight)
 
 func choose(v,i):
 	if i<0 or i>=options.size():return
 	selected=i
 	var row=options[i]
+	if row.text in ["two_fish","choose_fish"]:
+		order=2 if row.text=="choose_fish" else 1
+		return
 	if not row.has("reply"):
 		finish(v)
 		return

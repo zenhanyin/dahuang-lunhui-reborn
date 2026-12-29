@@ -134,6 +134,7 @@ func motion(p,woods,air,was_air,speed,footfall):
 			if p.z< -10.35:surface="stone" if p.x>12 and p.z< -19 and p.z> -22.75 else "earth"
 			elif absf(p.x-5.)<1.13 and p.y>.01:surface="wood"
 			elif p.y>.01:surface="stone"
+		elif p.z>=14.5 and p.z<15.46 and absf(p.x+10.55)<1.:surface="stone"
 		elif p.z>0. and (p.y>.1 or (p.x< -3.4 and p.y>.05)):surface="wood"
 		var key=surface+str(step_index)
 		steps+=1
