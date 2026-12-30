@@ -83,33 +83,8 @@ function board(mode){
  <path d="M90 252L181 212L207 217L229 193L291 172L302 196L103 277Z M169 213L155 186L126 181 M166 205L177 183 M128 249L236 207"/>
  ${[367,476].map(x=>`<path transform="translate(${x} 0)" d="M0 276L1 176L81 190L58 212L76 235L0 221"/>`).join('')}</g>`}</svg>`
 }
-const air=document.createElement("div")
-air.id="nearTalk"
-air.hidden=true
-air.innerHTML='<em></em><span></span>'
-lab.append(air)
-const css=document.createElement('style')
-css.textContent=`
-body #lab #nearTalk{position:absolute;box-sizing:border-box;color:#392919;background:linear-gradient(112deg,#fff8e3,#f9ebc6);border:1px solid #d3a365;box-shadow:0 2px 9px #30231047;border-radius:5px;width:max-content;max-width:min(76vw,29em);padding:.52em .91em;font:normal clamp(15px,min(1.54vw,2.79vh),26px)/1.54 KaiTi,"Microsoft YaHei",serif;text-shadow:none;letter-spacing:.035em;transform:translateY(calc(-100% - 16px));z-index:1;pointer-events:none}
-body #lab #nearTalk em{color:#874223;border-right:1px solid #c59f67;margin-right:.62em;padding-right:.64em}
-#nearTalk:after{content:"";position:absolute;bottom:-.41em;left:var(--point);width:.77em;height:.77em;background:#fbedcf;transform:translateX(-50%) rotate(45deg);border:solid #d3a365;border-width:0 1px 1px 0}
-body.guide #lab #nearTalk{visibility:hidden}
-`
-document.head.append(css)
-let anchored
-function place(){
- if(!anchored||air.hidden)return
- const r=canvas.getBoundingClientRect()
- const x=r.x+r.width*anchored[0],y=r.y+r.height*anchored[1]
- const w=air.offsetWidth
- const left=Math.max(12,Math.min(innerWidth-w-12,x-w/2))
- air.style.left=left+'px'
- air.style.top=Math.max(air.offsetHeight+22,y)+'px'
- air.style.setProperty('--point',Math.max(15,Math.min(w-15,x-left))+'px')
-}
-const canvas=document.querySelector('canvas')
-addEventListener('resize',()=>requestAnimationFrame(place))
-let previous=''
+let previous='',lastPrompt,lastAlt
+function setText(el,text){if(el.textContent!==text)el.textContent=text}
 window.playStory=m=>{
  const [speaker,line,art='']=m.line
  const whisper=m.aside==='过去吧。'
@@ -117,25 +92,23 @@ window.playStory=m=>{
  document.body.classList.toggle('reading',!!m.scene)
  document.body.classList.toggle('note',!!art)
  const aside=get('#aside')
- anchored=m.anchor
- air.hidden=!anchored
- if(anchored){
-  air.firstChild.textContent=speaker||'阿姊'
-  air.lastChild.textContent=line||m.aside
-  place()
- }
- aside.hidden=!m.aside||!!anchored
- aside.querySelector('em').textContent=whisper?'':m.aside.startsWith('昨夜')?'少年':'阿姊'
- aside.lastChild.textContent=m.aside
-  get('#hint').textContent=(m.back?'V 转回原视角。':'')+(m.woods?'溪两头都有落脚的地方。林子西边，两面蓝鸟旗挨着出林的小路。':m.homeward?'桑下驿在市场西边。沿驿站前的巷子往南走到井边，井西进院，沿石路进黄顶屋找阿姊。':'出屋下石阶，右转穿过院门。去千鸟森，井前左拐朝北走。过桑下驿右转，沿街走到东头的两面蓝鸟旗。鱼摊在市场南边。')
+ window.houseVoice(m.anchor,m.aside)
+ aside.hidden=!m.aside||!!m.anchor
+ setText(aside.querySelector('em'),whisper?'':m.aside.startsWith('昨夜')?'少年':'阿姊')
+ setText(aside.lastChild,m.aside)
+ setText(get('#hint'),(m.back?'V 转回原视角。':'')+m.hint)
  get('#woodcut').hidden=!art
  if(previous!==art){get('#woodcut').innerHTML=art?board(art):'';previous=art}
- get('#words').hidden=!line||!!anchored
- get('#voice').textContent=speaker||''
- get('#words p').textContent=line||''
- get('#words span').textContent='Esc　收起'
- get('#words button').textContent=art?'E　放下':'E　略过'
+ get('#words').hidden=!line
+ setText(get('#voice'),speaker||'')
+ setText(get('#words p'),line||'')
+ setText(get('#words span'),'Esc　收起')
+ setText(get('#words button'),art?'E　放下':'E　略过')
  const cue=get('#cue')
+ // Keep the controls and their painted layers when only the speaker moves.
+ if(m.prompt===lastPrompt&&m.alt===lastAlt)return
+ lastPrompt=m.prompt;lastAlt=m.alt
+ cue.classList.toggle('family',!!m.atFamily)
  cue.hidden=!m.prompt
  cue.replaceChildren()
  for(const [code,text] of [[69,m.prompt],[81,m.alt]]){

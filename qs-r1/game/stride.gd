@@ -13,6 +13,47 @@ const SOLE=.004
 var legacy:=false
 var limbs=[]
 var coat
+var sleeves=[]
+var drive:=0.
+var head_nod:=0.
+var activity:=0.
+# Chest moves from the belt up. All rigid accessories follow the same
+# transform, while the trousers and planted soles stay in actor space.
+func carriage(s,dt,speed,step,up,air):
+	var ground_motion=not flight and speed>.12 and not legacy
+	if dt<=0.:
+		activity=0.
+		drive=0.
+	activity=move_toward(activity,1. if ground_motion else 0.,dt*7.)
+	drive=move_toward(drive,running if ground_motion else 0.,dt*6.5)
+	var r=smoothstep(0.,1.,drive)
+	var w=smoothstep(0.,1.,activity)
+	var forward=.036*w+.204*r
+	var twist=-step*(.078+.093*r)*w
+	var chest=Basis(Vector3.RIGHT,forward)*Basis(Vector3.UP,twist)
+	var belt=Vector3.UP*HIP
+	var origin=belt-chest*belt+Vector3.UP*up
+	var mount=Transform3D(chest,origin)
+	coat.set_shader_parameter("chest",chest)
+	s.study.neck.transform=mount
+	s.pieces.silk.position=mount*s.PIVOTS.silk
+	s.study.silk_b.position=s.pieces.silk.position
+	s.pieces.head.position=mount*s.PIVOTS.head
+	head_nod=.073*r+.012*w
+	for j in 2:
+		var side=2*j-1
+		var key="arm"+str(side)
+		var m=s.pieces[key]
+		var swing=step*side
+		m.position=mount*s.PIVOTS[key]
+		var back=.065*w+.485*r
+		var angle=back-swing*lerpf(1.11,lerpf(.79,.974,r),w)+air*.42
+		var reach=r*smoothstep(.08,.69,swing)
+		var tuck=.069*w+.107*r+.125*reach
+		m.basis=Basis(Vector3.UP,twist*.38-.178*side*reach)*Basis(Vector3.RIGHT,angle+.084*reach)*Basis(Vector3.BACK,side*(air*.82-tuck))
+		var curl=.15*w+r*(1.087+.038*swing)
+		sleeves[j].set_shader_parameter("elbow",Vector2(cos(curl),-sin(curl)))
+
 var planted=[false,false]
 var ground=[Vector3.ZERO,Vector3.ZERO]
 var forward=[Vector3.BACK,Vector3.BACK]
@@ -56,6 +97,11 @@ func setup(s):
 		for key in ["Breeches","Calf","StrideBoot"]:
 			leg.append(s.study.part(s.study.skin,key,s))
 		limbs.append(leg)
+	for side in [-1,1]:
+		var sleeve=s.shades[0].duplicate()
+		s.pieces["arm"+str(side)].material_override=sleeve
+		sleeves.append(sleeve)
+		s.shades.append(sleeve)
 	coat=s.shades[0].duplicate()
 	s.pieces.body.material_override=coat
 	s.shades.append(coat)
@@ -154,10 +200,13 @@ func swing(s,i,t,remaining):
 	var dst=s.actor.to_global(next)
 	next.y+=surface(s,dst)-s.actor.position.y
 	var v=source[i].lerp(next,f)
-	var fold=sin(PI*pow(t,.79))
-	v.y+=fold*lerpf(.088,.24,r)
-	v.z-=sin(t*PI)*lerpf(.046,.14,r)
-	var roll=lerpf(bank[i],-.095-atan(grade),smoothstep(.23,.88,t))+fold*lerpf(.17,.44,r)
+	# Keep the high heel behind the knee. Lower it before the tunic
+	# has to clear the knee, and ease off the forward arc before landing.
+	var release_curve=smoothstep(.39,.695,t)
+	var fold=sin(PI*pow(t,.79))*(1.-.282*r*release_curve)
+	v.y+=fold*lerpf(.081,.337,r)
+	v.z-=sin(t*PI)*lerpf(.046,.14,r)+r*lerpf(.118,.022,release_curve)*sin(TAU*t)
+	var roll=lerpf(bank[i],-.095-atan(grade),smoothstep(.23,.88,t))+fold*lerpf(.17,.74,r)
 	pitch[i]=roll
 	yaw[i]=lerpf(turn[i],0.,smoothstep(0.,.77,t))
 	var floor_here=surface(s,s.actor.to_global(v))-s.actor.position.y
@@ -337,7 +386,7 @@ func stride(s,speed,dt,just_landed):
 			else:
 				swing(s,i,clampf((u-age[i])/maxf(.15,2.-age[i]),0.,1.),(2.-u)*stride_length)
 	var walk_y=-.058+.044*sin(cycle*PI)
-	var run_y=-.051-.046*sin(clampf(cycle/.66,0.,1.)*PI)+.064*sin(PI*clampf((cycle-.66)/.34,0.,1.))
+	var run_y=-.051-.038*sin(clampf(cycle/.66,0.,1.)*PI)+.039*sin(PI*clampf((cycle-.66)/.34,0.,1.))
 	lift=lerpf(walk_y,run_y,r)
 	arm=(1. if lead==0 else -1.)*cos(PI*(cycle+.035))*lerpf(.46,.69,r)
 

@@ -6,7 +6,7 @@
 
 [打开《大荒轮回录 2.0》穷桑试玩](https://zenhanyin.github.io/dahuang-lunhui-reborn/)
 
-当前版本为 P0-QS-STORY-04。清晨，在羽部家屋醒来。可以先和阿姊说说话，也可以穿过院落，往井边和日晷市场走。推荐桌面版 Chrome 或 Edge。点击画面后用 WASD 移动，E 搭话，H 查看操作。[完整操作与说明](qs-r1/README.md)
+当前版本为 P0-QS-STAB-01。清晨，在羽部家屋醒来。可以先和阿姊说说话，也可以穿过院落，往井边和日晷市场走。推荐桌面版 Chrome 或 Edge。点击画面后用 WASD 移动，E 搭话，H 查看操作。[完整操作与说明](qs-r1/README.md)
 
 ## 工程与发布
 

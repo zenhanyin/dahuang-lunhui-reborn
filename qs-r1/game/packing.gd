@@ -113,6 +113,19 @@ func update(s,dt):
 # Both pivots use one rest adjustment, preserving the original gesture and swing.
 const REST_DELTA := -.22
 const HEAD_LIFT := .019
+# A single glance, relative to the door and the sister, never to the camera.
+var glance_time := -1.
+var glance_yaw := 0.
+var glance_arc := 0.
+
+func after_dream(s):
+	var p=s.actor.position
+	var to_door=atan2(s.house.X-p.x,s.house.Z-p.z)
+	glance_yaw=s.actor.rotation.y
+	glance_arc=wrapf(to_door-glance_yaw,-PI,PI)
+	if absf(glance_arc)>.15:
+		glance_time=0.
+
 func boy(s,dt,speed):
 	var c=s.crossing
 	var age=c.scene=="birthday"
@@ -137,11 +150,24 @@ func boy(s,dt,speed):
 		var across=Vector2(root.position.x-s.actor.position.x,root.position.z-s.actor.position.z).normalized()
 		var profile=1.-smoothstep(.14,.39,absf(across.y))
 		target=clampf(atan2(v.x,v.z)-signf(across.x)*deg_to_rad(16.)*profile,-.42,.42)
+	if glance_time>=0.:
+		if moving or speed>.04 or s.airborne or not s.hidden or c.scene!="" or not c.beside or s.woods or s.transfer>0:
+			glance_time=-1.
+		else:
+			glance_time+=dt
+			var t=glance_time
+			var turn=smoothstep(0.,.39,t)*(1.-smoothstep(.46,.98,t))
+			var lead=smoothstep(0.,.25,t)*(1.-smoothstep(.4,.83,t))
+			s.actor.rotation.y=glance_yaw+clampf(glance_arc*.42,-.49,.49)*turn
+			var d=root.position-s.actor.position
+			var back=wrapf(atan2(d.x,d.z)-glance_yaw,-PI,PI)
+			target=lerpf(clampf(back,-.18,.18),clampf(glance_arc*.45,-.41,.41),lead)
+			if t>=1.04:glance_time=-1.
 	var waking=c.elapsed<1.42 and c.scene=="" and s.actor.position.distance_to(Vector3(-10.55,.3,12.04))<.03
 	dip=lerpf(dip,.37 if (pause and listening) or waking else (-.093 if listening else 0.),1.-exp(-dt*7.5))
 	offset=lerpf(offset,target,1.-exp(-dt*7.))
 	var head=s.pieces.head
-	var pitch_delta=dip+REST_DELTA
+	var pitch_delta=dip+REST_DELTA+s.gait.head_nod
 	head.position.y+=HEAD_LIFT # pose() resets all pivot heights before each call
 	head.rotation=Vector3(-.19+pitch_delta,offset,0.)
 	var tail=s.pieces.tail

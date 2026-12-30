@@ -41,6 +41,9 @@ func reset():
 	clear_pending()
 	shown.clear()
 	away.clear()
+	spent.clear()
+	completed.clear()
+	quiet=0.
 
 # Only a real departure can re-arm a missed cue. A map cut counts as departure;
 # local camera/preset changes and starting or closing a dialogue do not.
@@ -64,7 +67,7 @@ func poll(player,dt):
 	var distance=INF
 	for i in bodies.size():
 		var entry=Book.PEOPLE[i]
-		if shown.has(entry.id):continue
+		if entry.has("group") or shown.has(entry.id):continue
 		var d=player.distance_to(bodies[i].position)
 		if d<distance and d<=entry.cue.radius:
 			best=i
@@ -76,3 +79,66 @@ func poll(player,dt):
 	waiting+=dt
 	if waiting<.35:return -1
 	return best
+
+# A two-person exchange is one encounter. Only the first line can start it.
+var spent={}
+var completed={}
+var quiet:=0.
+var homeward:=false
+var blocked:=false
+
+func prepare(s,dt):
+	homeward=s.crossing.returned
+	blocked=not s.hidden or s.crossing.scene!="" or s.crossing.cue!="" or s.crossing.thought>0. or s.crossing.greeting>0. or s.transfer>0 or s.airborne or s.actor.position.y>.35
+	quiet=maxf(0.,quiet-dt)
+	if blocked:quiet=maxf(quiet,.85)
+
+func stamp(group):
+	return group+("_back" if homeward else "_out")
+
+func consume(e):
+	if not e.has("group"):return
+	spent[stamp(e.group)]=true
+	quiet=1.5
+
+func in_sight(i,cam):
+	if not bodies[i].is_visible_in_tree():return false
+	if cam==null:return true
+	var size=cam.get_viewport().get_visible_rect().size
+	var head=cam.unproject_position(bodies[i].global_position+Vector3.UP*1.93)/size
+	var chest=cam.unproject_position(bodies[i].global_position+Vector3.UP*1.16)/size
+	return head.x>.032 and head.x<.968 and head.y>.11 and chest.y<.95
+
+func neighbor(p,cam):
+	if blocked or quiet>0:return -1
+	for i in bodies.size():
+		var e=Book.PEOPLE[i]
+		if not e.has("group") or e.cue.has("second"):continue
+		var group=e.group
+		if group=="oven" and not homeward:continue
+		if spent.has(stamp(group)) or completed.has(group):continue
+		var at=bodies[i].position
+		if p.distance_squared_to(at)>e.cue.radius*e.cue.radius:continue
+		if group=="well" and p.x< -1.:continue
+		if group=="bird" and p.z> -1.6:continue
+		if not in_sight(i,cam):continue
+		if e.cue.has("pair") and not in_sight(i+1,cam):continue
+		return i
+	return -1
+
+# A passing remark can turn two neighbors toward each other. Only active
+# participants turn. E takes the speaker's pose back immediately.
+func glance(talk,v,dt):
+	var active=""
+	if talk.street_voice(v):active=talk.entry(v,talk.speaker).group
+	for i in bodies.size():
+		var e=Book.PEOPLE[i]
+		if e.get("group","") not in ["bird","oven"] or i+v.pair.size()==talk.talker:continue
+		var angle=e.yaw
+		var n=bodies[i]
+		if active==e.group:
+			var other=bodies[i+(-1 if e.cue.has("second") else 1)]
+			var d=other.position-n.position
+			angle=lerp_angle(e.yaw,atan2(d.x,d.z),.83)
+		if absf(angle_difference(n.rotation.y,angle))>.002:
+			n.rotation.y=lerp_angle(n.rotation.y,angle,1.-exp(-5.4*dt))

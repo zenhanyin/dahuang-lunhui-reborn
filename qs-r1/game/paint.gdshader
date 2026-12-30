@@ -17,7 +17,24 @@ float fleck(vec2 p) {
 }
 uniform vec2 open_hem = vec2(0.0);
 uniform bool feather_wrap = false;
+uniform mat3 chest = mat3(1.0);
+uniform vec2 elbow = vec2(1.0,0.0);
 void vertex(){
+    if (feather_wrap && VERTEX.y > .78) {
+        vec3 hinge=vec3(0.,.78,0.);
+        float influence=smoothstep(.78,.898,VERTEX.y);
+        VERTEX=mix(VERTEX,chest*(VERTEX-hinge)+hinge,influence);
+        NORMAL=normalize(mix(NORMAL,chest*NORMAL,influence));
+    }
+    // Sleeve03 is one continuous draw. Bend from inside the cuff.
+    if (elbow.y < -.0001 && VERTEX.y < -.194) {
+        mat2 bend=mat2(elbow,vec2(-elbow.y,elbow.x));
+        vec2 joint=vec2(-.211,.003);
+        float weight=smoothstep(.194,.324,-VERTEX.y);
+        VERTEX.yz=mix(VERTEX.yz,bend*(VERTEX.yz-joint)+joint,weight);
+        NORMAL.yz=mix(NORMAL.yz,bend*NORMAL.yz,weight);
+        NORMAL=normalize(NORMAL);
+    }
     if (VERTEX.y < .804 && (abs(open_hem.x)+abs(open_hem.y)) > .0001) {
         float side = smoothstep(-.054,.054,VERTEX.x);
         float bend = mix(open_hem.x,open_hem.y,side);

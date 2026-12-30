@@ -77,7 +77,10 @@ func end(s,commit):
 		saved.erase(scene)
 		if shopping() or scene=="remember":saved.erase("home")
 		match scene:
-			"family":talked=true
+			"family":
+				talked=true
+				if beside and s.hidden and not s.airborne:
+					s.house.packer.after_dream(s)
 			"birthday":grown=true
 			"remember":recalled=true
 			"reserve","pick_reserve":
@@ -149,7 +152,7 @@ func find(s):
 			elif not grown:cue="birthday"
 		if p.y<.13 and q.distance_to(DOOR)<2.57 and p.x< -2.88:cue="board"
 		if returned and not recalled and p.x>26.45 and absf(p.z+4.5)<1.65:cue="remember"
-	prompt={"gift":"和阿姊说话","birthday":"和阿姊说话","board":"看看木板","family":"和阿姊说话","home":"和阿姊说话","remember":"回头看看","again":"回头看一眼","nest":"听听草丛里"}.get(cue,"")
+	prompt={"gift":"和阿姊说话","birthday":"再问阿姊一句","board":"看看木板","family":"和阿姊说话","home":"跟阿姊说说梦" if picked and fish==3 and closing_fish==2 else "和阿姊说话","remember":"回头看看","again":"回头看一眼","nest":"听听草丛里"}.get(cue,"")
 	s.speech.fish_state=fish
 	s.speech.fish_word="" if fish>=2 or (fish==1 and not returned) else ("来拿那两条鱼。" if fish==1 else "替我挑两条。")
 
@@ -225,15 +228,47 @@ func tick(s,dt):
 	time_left-=dt
 	if time_left<=0:advance(s)
 
+# Use the current bank, even on a second trip. H never advances a story flag.
+func directions(s):
+	var p=s.actor.position
+	if s.woods:
+		if p.z<s.Trail.creek(p.x)-1.9:
+			return "向南过倒木或踏石，回到来时的岸边。沿小路向西，两面蓝底白鸟旗之间通往市场。"
+		if returned or done:
+			return "沿溪南的小路向西走，从两面蓝底白鸟旗之间回到市场。"
+		return "顺着小路到溪边。倒木在西，踏石在东，都能过溪。"
+	if done:
+		return "井边的巷子往北通桑下驿。驿站往东是市场，再往东是千鸟森。"
+	# Match the visible district on both sides of the well.
+	var here=s.place_name(p)
+	if here=="井边":
+		if returned:return "井西边是家里的院门，进院沿石路走到黄顶屋。"
+		return "从井西边的巷子往北到桑下驿，沿街往东是市场。千鸟森在街东头。"
+	if returned:
+		if here in ["家中","羽部家巷"]:
+			if not beside:return "阿姊在黄顶屋里，行囊旁边。"
+			if scene!="":return "随时可以走开。"
+			return "E "+prompt+"。随时可以走开。"
+		if p.x<3.:return "沿驿站前的巷子往南到井边，井西进院，沿石路进黄顶屋。"
+		return "沿街往西到桑下驿，再往南到井边。井西进院，沿石路进黄顶屋。"
+	if here=="家中":
+		return "出屋下石阶，向右穿过院门。井前左拐往北走，过桑下驿右转去市场。"
+	if here=="羽部家巷":
+		return "穿过东边的院门，沿井西边的巷子往北到桑下驿，往东是市场。"
+	if p.x<3. and p.z>0.:
+		return "沿巷子往北到桑下驿，右转往东是市场。鱼摊在市场南边，千鸟森在街东头。"
+	if p.x>24. and p.z> -3.:return "沿东巷往北到林口，从两面蓝底白鸟旗之间进千鸟森。"
+	return "鱼摊在日晷台阶对面，蓝条棚下。沿街往东，从两面蓝底白鸟旗之间进千鸟森。"
+
 func show(s):
 	var ambient=""
-	if scene=="" and s.speech.talker<0 and not s.woods:
-		if greeting>0:ambient="哎！记着，两条！"
-		elif thought>0:ambient="昨夜那条溪……倒像是千鸟森的。"
+	if scene=="" and s.speech.talker<0 and not s.woods and s.transfer==0:
+		if greeting>0:ambient="哎！记着，两条！" if looked else "哎，捎两条鱼回来！"
+		elif thought>0:ambient="昨夜梦里那截倒木……是在千鸟森吧？"
 		elif not walked_out and beside and elapsed<4.95:
 			ambient="过去吧。" if elapsed<1.22 else "昨晚上折腾了大半宿，今儿倒起得早。"
-	var state={"scene":scene,"line":[] if scene=="" else pages[page],"prompt":prompt if scene=="" and s.transfer==0 and s.speech.talker<0 else "","index":page,"aside":ambient,"alt":"","woods":s.woods,"homeward":returned,"settled":done,"back":s.view==1}
-	if scene in ["family","birthday","home","gift"] or (beside and ambient!="" and ambient!="过去吧。"):
+	var state={"atFamily":beside,"scene":scene,"line":[] if scene=="" else pages[page],"prompt":prompt if scene=="" and s.transfer==0 and s.speech.talker<0 else "","index":page,"aside":ambient,"alt":"","woods":s.woods,"hint":directions(s),"homeward":returned,"settled":done,"back":s.view==1}
+	if scene=="" and beside and ambient!="" and ambient!="过去吧。" and s.transfer==0:
 		var role=pages[page][0] if scene!="" else "阿姊"
 		if role!="":
 			var head=s.house.packer.face.global_position+Vector3.UP*.68 if role=="阿姊" else s.actor.position+Vector3.UP*1.99

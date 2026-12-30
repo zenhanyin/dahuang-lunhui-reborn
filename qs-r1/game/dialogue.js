@@ -22,7 +22,7 @@ root.innerHTML=`<style>
 #exchange strong{display:block;color:#ffd47e;font-size:.86em;letter-spacing:.18em;margin-bottom:.14em}
 #exchange .guide{position:absolute;bottom:1.55%;width:100%;color:#eadfc7b8;font:400 .64em "Microsoft YaHei",sans-serif;letter-spacing:.08em}
 #street-talk .tag{position:absolute;top:2.3%;left:1.5%;background:#11372edf;padding:.36em .78em;border:1px solid #cbb47c66;border-radius:.55em;letter-spacing:.1em}
-body.talking #lab,body.clean #lab nav,body.clean #lab footer,body.clean #lab section b{display:none}
+body.talking:not(.guide) #lab,body.clean #lab nav,body.clean #lab footer,body.clean #lab section b{display:none}
 #lab section b{font:400 14px "Microsoft YaHei"}
 #lab section{background:#123931eb!important}
 #lab strong{font-family:KaiTi,SimSun,serif!important}
@@ -39,14 +39,14 @@ body.talking #lab,body.clean #lab nav,body.clean #lab footer,body.clean #lab sec
 #exchange.sample{background:linear-gradient(0deg,#06281ffa 0%,#0e3029e8 14%,#1234299e 21%,transparent 29%)}
 #exchange header strong{font-weight:500;letter-spacing:.12em}
 @media(max-height:610px){#exchange.sample #answers{font-size:2.5vh}#answers button{padding-block:.28em}}
-</style><div id="focus-arc" hidden></div>
-<div id="overhear" class="float" hidden></div><div id="approach" class="float" hidden><kbd>E</kbd><span></span><small>Q 换人</small></div>
+</style><div id="speaker-tip" hidden></div>
+<div id="overhear" hidden><em></em><span></span></div><div id="approach" class="float" hidden><kbd>E</kbd><span></span><small>Q 换人</small></div>
 <div id="exchange" hidden><div class="tag">日晷市场</div><div id="answers"></div>
 <header><strong></strong><div></div></header><div class="guide">↑ ↓ 选择　 E 确认　 Esc 告辞　 走远结束交谈</div></div>`
 const $=s=>root.querySelector(s)
 const bubble=$('#overhear'),prompt=$('#approach'),box=$('#exchange'),menu=$('#answers')
 function key(k){window.pickLab=k;document.querySelector('canvas').focus()}
-prompt.onclick=()=>key(69)
+prompt.onclick=e=>key(e.target.closest('small')?81:69)
 let last={},choices='',slot=null,session=''
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 const rect=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h})
@@ -72,11 +72,13 @@ function arrangeMenu(m,g){
  const w=menu.offsetWidth,h=menu.offsetHeight
  // Reserve two lines even during the short answers. A single conversation
  // keeps its chosen corner until a protected subject actually enters it.
- const margin=Math.max(14,innerWidth*.023)
- const x=innerWidth-margin-w
- const y=Math.min(innerHeight*(m.sample ? .718 : .755),$('header').getBoundingClientRect().top-14)-h
- const top=Math.max(12,Math.min(innerHeight*.126,y))
- const places=[rect(x,y,w,h),rect(x,top,w,h),rect(margin,y,w,h),rect(margin,top,w,h)]
+ // Use the text's reading area, not the far edge of a panoramic monitor.
+ const margin=Math.max(12,innerWidth*.018)
+ const x=Math.min(innerWidth-margin-w,innerWidth*.5+innerHeight*.235)
+ const left=innerWidth-x-w
+ const y=Math.max(6,Math.min(innerHeight*.79,$('header').getBoundingClientRect().top-10)-h)
+ const top=Math.max(8,Math.min(innerHeight*.115,y))
+ const places=[rect(x,y,w,h),rect(left,y,w,h),rect(x,top,w,h),rect(left,top,w,h)]
  const protect=[g.bodies.at(-1),g.bodies[m.talker]]
  if(m.inPlay)protect.push(g.bowl)
  const free=r=>!protect.some(b=>overlaps(r,b))
@@ -88,74 +90,51 @@ function arrangeMenu(m,g){
  position(menu,places[slot])
  menu.dataset.slot=String(slot)
 }
-function arrangeLabels(m,g){
- const avoid=[...g.bodies,g.bowl]
- const title=document.querySelector('#lab section')
- if(title.offsetWidth)avoid.push(title.getBoundingClientRect())
- for(const e of document.querySelectorAll('#lab nav,#lab footer,#destinations')){
-  if(e.offsetWidth)avoid.push(e.getBoundingClientRect())
+const tip=$('#speaker-tip')
+const who=bubble.firstChild, line=bubble.lastChild
+let sister=null, current=null
+function set(el,str){if(el.textContent!==str)el.textContent=str}
+function subtitle(m){
+ const home=!!sister
+ const text=home?sister.text:m.bubble
+ const speaker=home?'home':m.speaker
+ const a=home?sister.anchor:m.anchors?.[speaker]
+ if(!text||!a||m.speech||a[0]<0||a[0]>1||a[1]<0||a[1]>1){
+  tip.hidden=bubble.hidden=true
+  current=null
+  return ''
  }
- function place(el,i,gap){
-  const [cx,cy]=g.heads[i],w=el.offsetWidth,h=el.offsetHeight
-  const left=clamp(cx-w/2,10,innerWidth-w-10)
-  const above=cy-h-gap
-  const candidates=[]
-  function add(x,y){
-   x=clamp(x,10,innerWidth-w-10)
-   y=clamp(y,10,innerHeight-h-16)
-   const r=rect(x,y,w,h+9)
-   candidates.push({r,penalty:avoid.filter(b=>overlaps(r,b)).length*10000+Math.abs(y-above)+Math.abs(x-left)*1.6})
-  }
-  add(left,above)
-  for(const b of avoid){
-   add(left,b.top-h-gap)
-   add(b.left-w-12,above)
-   add(b.right+12,above)
-  }
-  // In a crowd the target and speaker can have matching screen coordinates.
-  // Prefer a second row above both before crossing their portraits.
-  const r=candidates.sort((a,b)=>a.penalty-b.penalty)[0].r
-  position(el,r)
-  el.style.setProperty('--tail',clamp(cx-r.left,20,w-20)+'px')
-  avoid.push(rect(r.left-6,r.top-4,w+12,h+16))
+ set(who,home?'阿姊':m.voice)
+ set(line,text)
+ bubble.hidden=false
+ if(current!==speaker){
+  current=speaker
+  tip.getAnimations().forEach(x=>x.cancel())
+  tip.animate([{opacity:0},{opacity:1}],{duration:125})
  }
- if(!bubble.hidden){
-  const title=m.both?m.voice:''
-  if(bubble.dataset.voice!==title)bubble.dataset.voice=title
-  if(bubble.textContent!==m.bubble)bubble.textContent=m.bubble
-  place(bubble,m.speaker,19)
- }
- if(!prompt.hidden){
-  const title='与'+m.name+'交谈'
-  if($('span').textContent!==title)$('span').textContent=title
-  $('small').hidden=!m.both
-  place(prompt,m.target,13)
-  if(m.both){
-   const [x,y]=g.feet[m.target]
-   const width=g.bodies[m.target].right-g.bodies[m.target].left
-   const arc=$('#focus-arc')
-   arc.style.width=width*.93+'px'
-   arc.style.height=width*.44+'px'
-   arc.style.left=x+'px';arc.style.top=y+'px'
-   arc.hidden=false
-  }
- }
+ tip.hidden=false
+ if(tip.dataset.speaker!==who.textContent)tip.dataset.speaker=who.textContent
+ tip.style.transform='translate3d('+Math.round(a[0]*innerWidth)+'px,'+Math.round(a[1]*innerHeight)+'px,0) translate(-50%,-120%)'
+ return home?'':text
+}
+window.houseVoice=(anchor,text)=>{
+ const prior=sister
+ sister=anchor&&text?{anchor,text}:null
+ if(sister||prior||last.bubble)subtitle(last)
 }
 function render(m){
  last=m
  box.hidden=!m.speech
  document.body.classList.toggle('talking',!!m.speech)
  prompt.hidden=m.target==null||m.target<0
- bubble.hidden=!m.bubble
- $('#focus-arc').hidden=true
+ const displayed=subtitle(m)
  if(!m.speech)session=''
- if(!m.anchors)return
- const g=geometry(m)
+ if(!m.anchors)return displayed
  if(m.speech){
   box.classList.toggle('sample',m.sample)
-  $('header strong').textContent=m.name
-  $('header div').textContent=m.speech
-  $('.guide').textContent='↑ ↓ 选择　 E 确认　 Esc 告辞　 走远结束交谈'
+  set($('header strong'),m.name)
+  set($('header div'),m.speech)
+  set($('.guide'),'↑ ↓ 选择　 E 确认　 Esc 告辞　 走远结束交谈')
   const signature=JSON.stringify(m.options)
   if(choices!==signature){
    choices=signature
@@ -166,9 +145,19 @@ function render(m){
     return b
    }))
   }
-  for(const [i,b] of [...menu.children].entries())b.setAttribute('aria-pressed',i===m.selected)
-  arrangeMenu(m,g)
- }else arrangeLabels(m,g)
+  for(const [i,b] of [...menu.children].entries()){
+   if(b.getAttribute('aria-pressed')===String(i===m.selected))continue
+   b.setAttribute('aria-pressed',i===m.selected)
+   if(i===m.selected && menu.scrollHeight>menu.clientHeight)b.scrollIntoView({block:'nearest'})
+  }
+  menu.hidden=!m.options.length
+  if(!menu.hidden)arrangeMenu(m,geometry(m))
+  set($('.tag'),window.placeName.textContent)
+ }else if(!prompt.hidden){
+  set($('#approach span'),'与'+m.name+'交谈')
+  $('small').hidden=!m.both
+ }
+ return displayed
 }
 window.marketSpeech=render
 window.addEventListener('resize',()=>render(last))

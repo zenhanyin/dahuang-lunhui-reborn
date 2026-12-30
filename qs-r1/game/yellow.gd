@@ -116,5 +116,5 @@ func light_sample(s):
 	for m in [s.shades[1],s.shades[2],parts.Room.material_override]:
 		m.set_shader_parameter("boot_a",shoes[0])
 		m.set_shader_parameter("boot_b",shoes[1])
-	for m in [s.shades[1],s.shades[2],parts.Room.material_override,parts.RoomFace.material_override,parts.RoomBack.material_override,s.shades[0],s.gait.coat]:
+	for m in [s.shades[1],s.shades[2],parts.Room.material_override,parts.RoomFace.material_override,parts.RoomBack.material_override,s.shades[0],s.gait.coat]+s.gait.sleeves:
 		m.set_shader_parameter("morning_ray",s.solar.direction if active else Vector3.ZERO)

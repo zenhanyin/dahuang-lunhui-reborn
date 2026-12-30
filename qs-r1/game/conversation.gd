@@ -26,6 +26,7 @@ var original_yaw:=0.
 var original_head:=Vector3.ZERO
 var glance:=0.
 var listening:=0.
+var presented:=""
 var line_text=Copy.TEXT.duplicate()
 
 func clear_cue():
@@ -54,6 +55,7 @@ func finish(v):
 	if talker<0:return
 	if is_visitor(v,talker):
 		node(v,talker).rotation.y=entry(v,talker).yaw
+		locals.quiet=1.6
 	else:
 		var a=v.pair[talker]
 		a.body.rotation.y=original_yaw
@@ -94,7 +96,18 @@ func at_front(v,p,cam):
 	var chest=screen(cam,node(v,0).position+Vector3.UP*.92)
 	return chest[0]>=.05 and chest[0]<=.95 and chest[1]>=.1 and chest[1]<=.935
 
-func tick(v,player,dt,allow,cam=null):
+func street_voice(v):
+	return is_visitor(v,speaker) and entry(v,speaker).has("group")
+
+func start_neighbor(v,i):
+	clear_cue()
+	speaker=v.pair.size()+i
+	var e=entry(v,speaker)
+	locals.consume(e)
+	cue=e.cue
+	remaining=cue.seconds
+
+func tick(v,player,dt,allow,cam=null,can_hear=true):
 	locals.update_departures(player,dt,heard)
 	if talker>=0:
 		last_step=v.state
@@ -109,20 +122,22 @@ func tick(v,player,dt,allow,cam=null):
 	nearby.clear()
 	if allow:
 		for i in v.pair.size()+locals.bodies.size():
-			if distance_to_vendor(v,i,player)<=Rules.REACH:nearby.append(i)
+			if distance_to_vendor(v,i,player)>Rules.REACH:continue
+			if is_visitor(v,i) and entry(v,i).has("group") and not locals.in_sight(i-v.pair.size(),cam):continue
+			nearby.append(i)
 	if not nearby.has(target):
 		target=-1
 		for i in nearby:
 			if target<0 or distance_to_vendor(v,i,player)<distance_to_vendor(v,target,player):target=i
 	if last_step!=v.state:
 		last_step=v.state
-		if Rules.CUES.has(last_step) and not is_visitor(v,speaker):
+		if Rules.CUES.has(last_step) and (not is_visitor(v,speaker) or street_voice(v)):
 			clear_cue()
 			cue=Rules.CUES[last_step]
 			remaining=cue.seconds
 			speaker=v.ROLES.find(cue.who)
 	# The independent monologue starts once, only when within range and in view.
-	var visitor=-1 if (remaining>0. and not bubble.is_empty() and not is_visitor(v,speaker)) else locals.poll(player,dt)
+	var visitor=-1 if (remaining>0. and not bubble.is_empty() and not is_visitor(v,speaker)) else (locals.poll(player,dt) if can_hear else -1)
 	if visitor>=0:
 		var index=v.pair.size()+visitor
 		var book=entry(v,index)
@@ -132,20 +147,42 @@ func tick(v,player,dt,allow,cam=null):
 			remaining=cue.seconds
 			speaker=index
 			locals.shown[book.id]=true
+	if not can_hear:
+		# Help and active stories cover captions. Discard the current line;
+		# never resume an expired line or credit unseen speech.
+		clear_cue()
+		return
+	if street_voice(v) and (locals.blocked or not locals.in_sight(speaker-v.pair.size(),cam)):
+		clear_cue()
+		locals.quiet=1.3
+	if remaining<=0 and visitor<0 and allow and not (v.started and v.state!="done" and distance_to_vendor(v,0,player)<6.):
+		var next=locals.neighbor(player,cam)
+		if next>=0:start_neighbor(v,next)
 	if remaining<=0:return
 	remaining-=dt
 	if remaining<=0:
+		if street_voice(v):
+			var neighbor=entry(v,speaker)
+			var second=speaker+1
+			if cue.has("pair") and locals.in_sight(second-v.pair.size(),cam) and distance_to_vendor(v,second,player)<=cue.radius:
+				start_neighbor(v,second-v.pair.size())
+				return
+			if not cue.has("pair"):locals.completed[neighbor.group]=true
+			locals.quiet=1.8
 		clear_cue()
 		return
 	if not visible_here(v,speaker,cam) or distance_to_vendor(v,speaker,player)>cue.get("radius",Rules.HEARING):
-		if is_visitor(v,speaker):
-			clear_cue()
-			return
-		bubble=""
+		if street_voice(v):locals.quiet=1.8
+		if is_visitor(v,speaker) or not bubble.is_empty():clear_cue()
 		listening=0.
 		return
 	if remaining<.5 and bubble.is_empty():return
 	bubble=words(v,speaker)[cue.line]
+	if not cue.has("topic"):return
+	# Wait for the browser to receive the matching line before counting.
+	if OS.has_feature("web") and (presented!=bubble or not JavaScriptBridge.eval("!document.hidden",true)):
+		listening=0.
+		return
 	listening+=dt
 	if listening+0.000001>=cue.get("listen",Rules.LISTEN_SECONDS) and cue.has("topic"):heard[cue.topic]=true
 
@@ -160,6 +197,7 @@ func begin(v):
 	if is_visitor(v,talker):
 		var book=entry(v,talker)
 		locals.shown[book.id]=true
+		locals.consume(book)
 		answer=book.opening
 		for row in book.rows:
 			if not row.has("requires") or heard.has(row.requires):options.append(row)
@@ -225,6 +263,9 @@ func choose(v,i):
 		return
 	if is_visitor(v,talker):
 		answer=row.reply
+		if entry(v,talker).has("group"):
+			options.remove_at(i)
+			selected=0
 		return
 	answer=row.after if v.transfers and row.has("after") else row.reply
 	glance=.8 if row.text=="ask_basin" and v.transfers else 0.

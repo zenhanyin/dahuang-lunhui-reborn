@@ -107,12 +107,7 @@ func update(s):
 		s.shades[2].set_shader_parameter("subject",focus)
 		s.vendors.awning.set_shader_parameter("subject",focus)
 		uploaded+=2
-	# Only the designated shoulder under the actor-study canopy may be revealed.
 	var npc:=Vector4.ZERO
-	if active and not s.woods and s.view==0 and s.study.mode==0 and s.study.spot==s.study.SHADE:
-		var q:Vector3=s.study.spot
-		var weight=1.-smoothstep(2.7,4.,p.distance_to(q))
-		if weight>0.:npc=Vector4(q.x,q.y,q.z,weight)
 	if companion!=npc:
 		companion=npc
 		s.vendors.awning.set_shader_parameter("companion",npc)

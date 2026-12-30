@@ -43,7 +43,7 @@ jobs:
         shell: bash
         env:
           PROJECT: qs-r1
-          VERSION: P0-QS-STORY-04
+          VERSION: P0-QS-STAB-01
         run: |
           godot --headless --path "$PROJECT/game" --import
           timeout 60s godot --headless --path "$PROJECT/game" --quit-after 8 2>&1 | tee "$RUNNER_TEMP/start.log"

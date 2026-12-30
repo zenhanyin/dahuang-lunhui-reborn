@@ -54,7 +54,6 @@ const REGULAR=[
 func set_crowd(mode):
 	speech.leave(vendors)
 	crowd=mode
-	study.mang.visible=mode==1
 	bodies.clear()
 	for item in stage.get_children():
 		stage.remove_child(item)
@@ -65,10 +64,8 @@ func set_crowd(mode):
 			if mode==0:break
 			if mode==1 and (vendors.replaces(j) or speech.locals.replaces(j)):continue
 			var p=REGULAR[j]
-			if mode==1 and j==1:
-				study.slot=bodies.size()
-				bodies.append(Vector2(study.spot.x,study.spot.z))
-				continue
+			# Leave the rehearsal slot empty. No substitute mesh or collision body.
+			if mode==1 and j==1:continue
 			if mode==2:
 				var r=floori(j/6.0)
 				p=Vector3(15.05+1.145*(j%6)+.38*(r%2),-4.02+r*1.18+.12*sin(j*2),PI+.1*(j%6-2))
@@ -144,7 +141,6 @@ func _ready():
 	load_shapes("res://feather.bin")
 	load_shapes("res://boy06.bin")
 	load_shapes("res://portraits.bin")
-	load_shapes("res://hero.bin")
 	load_shapes("res://wood.bin")
 	load_shapes("res://hollow.bin")
 	load_shapes("res://birds.bin")
@@ -161,7 +157,7 @@ func _ready():
 	vendors.build(static_props,shades[0])
 	speech.locals.build(market,static_props,shades[1])
 	bounds=JSON.parse_string(FileAccess.get_file_as_string("res://bounds.bin"))
-	study.setup(self)
+	study.setup_player(self)
 	gait.setup(self)
 	bind_looks()
 	market.add_child(stage)
@@ -194,7 +190,7 @@ func _ready():
 	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	veil.color=Color(0.067,0.148,0.132,0)
 	if web:
-		for file in ["journey","dialogue","finish"]:
+		for file in ["journey","dialogue","finish","caption"]:
 			JavaScriptBridge.eval(FileAccess.get_file_as_string("res://"+file+".js"),true)
 		foley.setup()
 	if web:
@@ -381,15 +377,14 @@ func bind_looks():
 	pieces.tail.mesh=static_props.Tie06
 	for i in 2:
 		vendors.pair[i].head.mesh=static_props[vendors.FACES[i]]
-	hero.setup(self)
-	hero.outfit(self)
 	vendors.old_faces=false
 	vendors.fit_marks()
 
-var hero=preload("res://robes.gd").new()
 var crossing=preload("res://crossing.gd").new()
 func action(k):
 	if transfer>0:return
+	if web and k in [KEY_H,KEY_E,KEY_SPACE,KEY_W,KEY_A,KEY_S,KEY_D]:
+		house.packer.glance_time=-1.
 	if web:
 		if k==KEY_P:
 			hold=not hold
@@ -469,11 +464,10 @@ func pose(speed,dt):
 		pieces["arm"+str(i)].rotation.z=i*(air*.82+run*.09)
 	pieces.tail.rotation.x=-.19+.11*step+.13*air
 	study.neck.position.y=up
-	pieces.silk.scale=Vector3.ONE*(1.-study.tuck*.32 if not woods else 1.)
-	pieces.silk.rotation.x=-.26+.65*weight+sin(time*6.3)*.085+step*.22
-	pieces.silk.rotation.y=.14*sin(time*5.2)+(0. if woods else study.tuck)
+	pieces.silk.scale=Vector3.ONE
 
 	study.sweep_cloth(self,dt,weight,step,up,air)
+	gait.carriage(self,dt,speed,step,up,air)
 
 func update_camera(f):
 	var offset=Vector3(0,1.16,2.575 if view==1 else (-3.53 if lens==0 else -2.58))
@@ -485,7 +479,19 @@ func update_camera(f):
 		var person=vendors.pair[vendors.close-1].body
 		target=person.position+Vector3.UP
 		cam.size=3.4
-	cam.position=target+cam.basis.z*35.
+	# Keep the original follow point for motion and yaw. Only the extra
+	# orthographic width can move the frame inward at the town edges.
+	var frame:=target
+	var aspect:=get_viewport().get_visible_rect().size.aspect()
+	if not woods and view<2 and aspect>16./9.:
+		var half_span:=cam.size*aspect*.5
+		var extra:=cam.size*(aspect-16./9.)*.5
+		# Smooth the last metre of travel, without changing the follow target.
+		var west:=maxf(0.,half_span-21.6-frame.x+.5)
+		var east:=maxf(0.,frame.x+half_span-41.2+.5)
+		frame.x+=minf(extra,west*west*.5 if west<1. else west-.5)
+		frame.x-=minf(extra,east*east*.5 if east<1. else east-.5)
+	cam.position=frame+cam.basis.z*35.
 	cover.update(self)
 
 func covers(r,x,z):
@@ -582,14 +588,15 @@ func _physics_process(dt):
 	var d=Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))).normalized()
 	if view==1:d=-d
 	var speed=4.8 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.5
-	if not woods:study.tick(dt,actor.position,d.length_squared()>.01 or airborne)
-	if not woods:hero.tick(self,dt)
 	walk(d,speed,dt)
 	house.light_sample(self)
 	if not woods and vendors.visible:
 		if transfer>0 or vendors.close or view==2:
 			speech.leave(vendors)
-		else:speech.tick(vendors,actor.position,dt,not airborne and auto_tick<0,cam)
+		else:
+			speech.locals.prepare(self,dt)
+			speech.tick(vendors,actor.position,dt,not airborne and auto_tick<0,cam,hidden and crossing.scene=="")
+			speech.locals.glance(speech,vendors,dt)
 	if web:crossing.tick(self,dt)
 
 func place_name(p):
@@ -612,10 +619,14 @@ func _process(_dt):
 		var ui={}
 		if crossing.scene=="" and not woods and transfer==0 and vendors.visible and not vendors.close and view!=2:
 			ui=speech.model(vendors,cam,actor.position)
+			if crossing.prompt!="" and speech.talker<0 and not ui.is_empty():
+				ui.target=-1
+				ui.both=false
 		var packed=JSON.stringify(ui)
 		if packed!=last_ui:
 			last_ui=packed
-			JavaScriptBridge.eval("window.marketSpeech("+packed+")",true)
+			var caption=JavaScriptBridge.eval("window.marketSpeech("+packed+")",true)
+			speech.presented=caption if caption is String else ""
 	if web and transfer==0:
 		var p=actor.position
 		var here=place_name(p)

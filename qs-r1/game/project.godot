@@ -1,12 +1,13 @@
 config_version=5
 [application]
-config/name="大荒轮回录 2.0 · 穷桑 · P0-QS-STORY-04"
+config/name="大荒轮回录 2.0 · 穷桑 · P0-QS-STAB-01"
 run/main_scene="res://market.tscn"
 config/features=PackedStringArray("4.6","GL Compatibility")
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 [physics]
 common/physics_interpolation=true
 [rendering]
